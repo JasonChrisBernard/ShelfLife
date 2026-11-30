@@ -1,7 +1,6 @@
 import Quagga from "@ericblade/quagga2";
 
-import { isValidGTIN } from "./barcodeWasmService";
-
+import { isValidGTIN } from "../utils/barcodeUtils";
 
 // =====================================
 // CONFIGURATION
@@ -247,16 +246,17 @@ export const locateBarcodeInVideo =
 
         boxes: normalizedBoxes,
 
-        // PRESERVE THE EXACT VERIFIED PHOTO
-
-        frameImage: verified ? frame.image : null,
+        frameImage:
+          normalizedBoxes.length === 1
+            ? frame.image
+            : null,
 
         capturedAt,
 
         duration: Math.round(
-            performance.now() - startTime
+          performance.now() - startTime
         ),
-        };
+      };
 
     } catch (error) {
 

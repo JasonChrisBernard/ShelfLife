@@ -1,9 +1,4 @@
-// =====================================
-// BARCODE CHECKSUM VALIDATION
-// =====================================
-
 export const isValidGTIN = (barcode) => {
-
   if (
     typeof barcode !== "string" ||
     !/^\d+$/.test(barcode) ||
@@ -15,23 +10,13 @@ export const isValidGTIN = (barcode) => {
   let sum = 0;
   let multiplier = 3;
 
-  for (
-    let i = barcode.length - 2;
-    i >= 0;
-    i--
-  ) {
-
+  for (let i = barcode.length - 2; i >= 0; i--) {
     sum += Number(barcode[i]) * multiplier;
-
-    multiplier =
-      multiplier === 3 ? 1 : 3;
+    multiplier = multiplier === 3 ? 1 : 3;
   }
 
-  const expectedCheckDigit =
-    (10 - (sum % 10)) % 10;
-
   return (
-    expectedCheckDigit ===
+    (10 - (sum % 10)) % 10 ===
     Number(barcode[barcode.length - 1])
   );
 };

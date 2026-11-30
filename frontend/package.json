@@ -13,14 +13,11 @@
     "@ericblade/quagga2": "^1.14.0",
     "@paddleocr/paddleocr-js": "^0.4.2",
     "@react-oauth/google": "^0.13.5",
-    "@techstark/opencv-js": "^5.0.0-release.1",
-    "@undecaf/zbar-wasm": "^0.11.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.4",
-    "recharts": "^3.10.1",
-    "zxing-wasm": "^3.1.8"
+    "recharts": "^3.10.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -28,7 +25,6 @@
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^6.1.2",
-    "eruda": "^3.4.3",
     "eslint": "^10.9.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.4",

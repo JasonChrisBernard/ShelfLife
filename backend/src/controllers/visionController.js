@@ -1,5 +1,5 @@
+import { readExpiryEvidenceWithGemini } from "../services/smartExpiryGeminiService.js";
 import {
-  analyzeExpiryImage,
   analyzeProductImage,
   testGeminiConnection,
   analyzeBarcodeWithGemini,
@@ -12,7 +12,7 @@ import {
 
 import {
   isValidGTIN,
-} from "../services/asposeService.js";
+} from "../utils/barcodeUtils.js";
 
 
 // ==========================================
@@ -174,7 +174,7 @@ export const analyzeExpiry =
       const { image } =
         req.body;
 
-      if (!image) {
+      if (typeof image !== "string" || !image) {
         return res
           .status(400)
           .json({
@@ -205,20 +205,26 @@ export const analyzeExpiry =
       const base64Data =
         match[2];
 
-      const expiry =
-        await analyzeExpiryImage({
-          base64Data,
-          mimeType,
+      if (Buffer.byteLength(base64Data, "base64") > 5 * 1024 * 1024) {
+        return res.status(413).json({ success: false, message: "Image is too large" });
+      }
+      const controller = new AbortController();
+      const cancel = () => controller.abort();
+      res.once("close", cancel);
+      try {
+        if (res.destroyed || res.writableEnded) return;
+        const expiry = await readExpiryEvidenceWithGemini({
+          base64Data, mimeType, signal: controller.signal,
         });
-
-      return res
-        .status(200)
-        .json({
-          success: true,
-          expiry,
-        });
+        if (!res.destroyed && !res.writableEnded) return res.json({ success: true, expiry });
+      } catch (error) {
+        if (!controller.signal.aborted) throw error;
+      } finally { res.off("close", cancel); }
+      return;
 
     } catch (error) {
+      if (res.destroyed) return;
+      if (error?.status === 504) return res.status(504).json({ success: false, message: "AI timed out. Enter the dates manually." });
       console.error(
         "Expiry Gemini fallback error:",
         error
@@ -325,9 +331,7 @@ export const analyzeBarcode = async (
     // 3. DIRECT GEMINI FALLBACK
     // =================================
 
-    console.log(
-      "Both local barcode readers failed."
-    );
+
 
     console.log(
       "Starting direct Gemini fallback..."

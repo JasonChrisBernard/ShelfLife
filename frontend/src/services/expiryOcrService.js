@@ -2,6 +2,10 @@ import {
   PaddleOCR,
 } from "@paddleocr/paddleocr-js";
 
+import {
+  runOcrPrediction,
+} from "./ocrPredictionGate";
+
 let ocrPromise = null;
 
 
@@ -149,22 +153,90 @@ const findDateInText = (
 };
 
 export const scanProductTextWithOcr =
-  async (imageDataUrl) => {
+  async (
+    imageDataUrl,
+  { live = false, geometry = false, signal } = {}
+) => {
 
     console.log(
       "Running local product OCR..."
     );
 
+    signal?.throwIfAborted();
     const ocr =
       await getOcr();
+    signal?.throwIfAborted();
 
     const blob =
       await dataUrlToBlob(
         imageDataUrl
       );
 
-    const [result] =
-      await ocr.predict(blob);
+    const results = await runOcrPrediction(
+        ocr,
+        blob,
+         {
+          live,
+          signal,
+
+          predictParams: (live || geometry)
+            ? {
+                textDetLimitSideLen: geometry ? 1920 : 1280,
+                textDetLimitType: "max",
+                textDetMaxSideLimit: 1920,
+
+                textDetThresh: 0.25,
+                textDetBoxThresh: 0.5,
+
+                textDetUnclipRatio: 1.6,
+
+                textRecScoreThresh: 0.5,
+              }
+            : undefined,
+        }
+      );
+
+
+      if (results === null) {
+
+        return {
+          busy: true,
+          text: "",
+          items: [],
+        };
+      }
+
+
+      const [result] = results;
+
+
+      // RETURN ORIGINAL OCR GEOMETRY
+      // FOR GEOMETRY-BASED PHOTO RECOGNITION
+
+      signal?.throwIfAborted();
+      if (live || geometry) {
+
+        return {
+
+          busy: false,
+
+          image: result?.image,
+
+          items: (result?.items || []).map(
+            (item) => ({
+
+              text: item.text?.trim() || "",
+
+              score: Number(item.score) || 0,
+
+              poly: item.poly,
+            })
+          ),
+
+          metrics: result?.metrics || null,
+        };
+      }
+
 
     const items =
       (result?.items || [])

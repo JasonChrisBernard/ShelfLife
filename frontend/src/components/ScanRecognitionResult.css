@@ -1,0 +1,261 @@
+/* =====================================
+   SCANNER RECOGNITION RESULT WRAPPER
+   ===================================== */
+
+.sl-recognition-wrapper {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  max-width: 800px;
+
+  box-sizing: border-box;
+
+  margin: 20px auto;
+  padding: 0 16px;
+
+  gap: 12px;
+
+  color: #ffffff;
+
+  flex-shrink: 0;
+}
+
+
+/* =====================================
+   RESULT CARD
+   ===================================== */
+
+.sl-recognition-card {
+  position: relative;
+
+  width: 100%;
+
+  box-sizing: border-box;
+
+  padding: 26px 20px;
+
+  border: 1px solid;
+
+  border-radius: 20px;
+
+  text-align: center;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =====================================
+   SUCCESS CARD
+   MATCH BARCODE PRODUCT FOUND UI
+   ===================================== */
+
+.sl-result-success {
+  background: #1e2c23;
+
+  border-color: #22c55e;
+
+  color: #ffffff;
+}
+
+
+/* =====================================
+   FAILED RECOGNITION CARD
+   ===================================== */
+
+.sl-result-failed {
+  background: #302020;
+
+  border-color: #ef4444;
+
+  color: #ffffff;
+}
+
+
+/* =====================================
+   RESULT HEADING
+   ===================================== */
+
+.sl-result-title {
+  font-size: 28px;
+
+  font-weight: 700;
+
+  margin: 0 0 24px;
+
+  line-height: 1.3;
+}
+
+.sl-result-success .sl-result-title {
+  color: #22c55e;
+}
+
+.sl-result-failed .sl-result-title {
+  color: #f87171;
+}
+
+
+/* =====================================
+   RESULT INFORMATION
+   ===================================== */
+
+.sl-result-row {
+  font-size: 18px;
+
+  line-height: 1.6;
+
+  margin: 12px 0;
+
+  color: #ffffff;
+}
+
+.sl-result-row strong {
+  font-weight: 700;
+}
+
+.sl-result-row span {
+  font-weight: 400;
+}
+
+
+/* =====================================
+   EXPIRY DATE DISPLAY
+   ===================================== */
+
+.sl-expiry-date {
+  font-size: 32px;
+
+  font-weight: 700;
+
+  color: #ffffff;
+
+  margin: 12px 0 24px;
+
+  line-height: 1.3;
+}
+
+
+/* =====================================
+   NOTES
+   ===================================== */
+
+.sl-result-notes {
+  margin-top: 18px;
+
+  font-size: 14px;
+
+  line-height: 1.6;
+
+  color: #d1d5db;
+}
+
+
+/* =====================================
+   VERIFICATION WARNING
+   ===================================== */
+
+.sl-result-warning {
+  margin-top: 24px;
+
+  padding-top: 16px;
+
+  border-top: 1px solid rgba(
+    255,
+    255,
+    255,
+    0.12
+  );
+
+  font-size: 13px;
+
+  line-height: 1.6;
+
+  color: #d1d5db;
+}
+
+
+/* =====================================
+   SCAN AGAIN BUTTON
+   ===================================== */
+
+.sl-scan-again-button {
+  display: block;
+
+  width: 100%;
+  max-width: 320px;
+
+  padding: 13px 20px;
+
+  margin: 0 auto;
+
+  border: none;
+
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  color: #111111;
+
+  font-size: 16px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.sl-scan-again-button:hover {
+  background: #e5e7eb;
+}
+
+.sl-scan-again-button:active {
+  transform: scale(0.98);
+}
+
+.sl-scan-again-button:focus-visible {
+  outline: 3px solid #22c55e;
+  outline-offset: 3px;
+}
+
+
+/* =====================================
+   MOBILE RESPONSIVE DESIGN
+   ===================================== */
+
+@media (max-width: 600px) {
+  .sl-recognition-wrapper {
+    padding: 0 12px;
+
+    margin: 16px auto;
+  }
+
+  .sl-recognition-card {
+    padding: 22px 14px;
+
+    border-radius: 16px;
+  }
+
+  .sl-result-title {
+    font-size: 23px;
+
+    margin-bottom: 18px;
+  }
+
+  .sl-result-row {
+    font-size: 16px;
+
+    margin: 10px 0;
+  }
+
+  .sl-expiry-date {
+    font-size: 26px;
+  }
+
+  .sl-scan-again-button {
+    max-width: 100%;
+  }
+}

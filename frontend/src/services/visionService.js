@@ -9,7 +9,9 @@ const API_URL = "/api/vision";
 export const analyzeProductImage =
   async (
     image,
-    ocrText = ""
+    
+    { ocrText = "",
+      signal } = {}
   ) => {
 
     const response =
@@ -21,8 +23,9 @@ export const analyzeProductImage =
           headers: {
             "Content-Type":
               "application/json",
-          },
 
+          },
+          signal,
           credentials:
             "include",
 
@@ -54,12 +57,13 @@ export const analyzeProductImage =
 // ==========================================
 
 export const analyzeExpiryImage =
-  async (image) => {
+  async (image, { signal } = {}) => {
 
     const response =
       await fetch(
         `${API_URL}/expiry`,
         {
+          signal,
           method: "POST",
 
           headers: {
@@ -95,11 +99,12 @@ export const analyzeExpiryImage =
 // =====================================
 
 export const analyzeBarcodeImage =
-  async (image) => {
+  async (image, { signal } = {}) => {
 
     const response = await fetch(
       `${API_URL}/barcode`,
       {
+        signal,
         method: "POST",
 
         headers: {

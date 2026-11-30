@@ -1,3 +1,4 @@
+import { isValidGTIN } from "../utils/barcodeUtils";
 import { useState, useEffect, useRef } from "react";
 
 import {
@@ -5,14 +6,16 @@ import {
 } from "../services/visionService";
 
 
-const recognitionSources = {
+const sourceLabels = {
+  manual: "Manual Barcode Entry",
+  "zbar-wasm": "ZBar-WASM",
   aspose: "Aspose Barcode API",
   gemini: "Gemini Vision AI",
   "gemini-fallback": "Gemini Vision AI",
   quagga2: "Quagga2 — Local Barcode Reader",
   "local-barcode": "Local Barcode Reader",
   "local-ocr": "Local OCR",
-  "zxing-wasm": "ZXing WASM",
+  "zxing-wasm": "ZXing-WASM",
   opencv: "OpenCV",
 };
 
@@ -20,6 +23,10 @@ const BarcodeConfirmation = ({
   barcodeResult,
   onScanAgain,
 }) => {
+
+  const sourceLabel = Object.hasOwn(sourceLabels, barcodeResult.source)
+    ? sourceLabels[barcodeResult.source]
+    : "Unknown recognition source";
 
   const [barcode, setBarcode] =
     useState(barcodeResult.barcode);
@@ -60,7 +67,7 @@ const BarcodeConfirmation = ({
     const cleanBarcode =
       barcode.replace(/\s/g, "");
 
-    if (!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(cleanBarcode)) {
+    if (!isValidGTIN(cleanBarcode)) {
 
       setError("Enter a valid barcode number.");
 
@@ -126,8 +133,8 @@ const BarcodeConfirmation = ({
 
       <p>
         Source:{" "}
-        {Object.hasOwn(recognitionSources, barcodeResult.source)
-          ? recognitionSources[barcodeResult.source]
+        {Object.hasOwn(sourceLabels, barcodeResult.source)
+          ? sourceLabels[barcodeResult.source]
           : barcodeResult.source || "Unknown source"}
       </p>
 
