@@ -1,6 +1,6 @@
 import { readExpiryEvidenceWithGemini } from "../services/smartExpiryGeminiService.js";
+import { recognizeProductWithGemini } from "../services/smartProductGeminiService.js";
 import {
-  analyzeProductImage,
   testGeminiConnection,
   analyzeBarcodeWithGemini,
 } from "../services/geminiService.js";
@@ -111,18 +111,28 @@ export const analyzeProduct = async (
       });
     }
 
-    const product =
-      await analyzeProductImage({
-        base64Data,
-        mimeType,
-        ocrText,
+    const productAbort = new AbortController();
+    const cancelProduct = () => productAbort.abort();
+    res.once("close", cancelProduct);
+    try {
+      if (res.destroyed) return;
+      const product = await recognizeProductWithGemini({
+        base64Data, mimeType, ocrText, signal: productAbort.signal,
       });
-
-    res.status(200).json({
-      success: true,
-      product,
-    });
+      if (!res.destroyed && !res.writableEnded) {
+        return res.json({ success: true, product });
+      }
+    } catch (error) {
+      if (!productAbort.signal.aborted) throw error;
+    } finally {
+      res.off("close", cancelProduct);
+    }
+    return;
   } catch (error) {
+  if (res.destroyed || res.writableEnded) return;
+  if (error?.status === 504) {
+    return res.status(504).json({ success: false, message: "Recognition timed out. Enter food details manually or try again." });
+  }
   console.error(
     "Product recognition error:",
     error

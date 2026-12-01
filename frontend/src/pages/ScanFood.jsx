@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import AddFoodScanner from "../components/AddFoodScanner";
-import BarcodeConfirmation from "../components/BarcodeConfirmation";
+import CatalogueBarcodeConfirmation from "../components/CatalogueBarcodeConfirmation";
 import LiveBarcodeOverlay from "../components/LiveBarcodeOverlay";
 
-import ScanRecognitionResult from "../components/ScanRecognitionResult";
+import SmartProductConfirmation from "../components/SmartProductConfirmation";
 import SmartExpiryConfirmation from "../components/SmartExpiryConfirmation";
 import { captureExpiryPhoto, recognizeSmartExpiryPhoto } from "../services/smartExpiryPhotoService";
 import { readSmartExpiryWithAI } from "../services/smartExpiryAiService";
@@ -15,7 +15,7 @@ import {
   readBarcodeWithAI,
 } from "../services/barcodeAiService";
 
-import { recognizeProductFast } from "../services/productRecognitionService";
+import { recognizeSmartProductPhoto } from "../services/smartProductPhotoService";
 
 import { isValidGTIN } from "../utils/barcodeUtils";
 
@@ -44,6 +44,7 @@ function ScanFood() {
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
   const activeScanRef = useRef(null);
+  const productAbortRef = useRef(null);
 
 
   // ===================================
@@ -109,6 +110,9 @@ function ScanFood() {
 
   const [expiryRevision, setExpiryRevision] = useState(0);
   const [confirmedExpiry, setConfirmedExpiry] = useState(null);
+  const [productRevision, setProductRevision] = useState(0);
+  const [confirmedProduct, setConfirmedProduct] = useState(null);
+  const [confirmedBarcodeProduct, setConfirmedBarcodeProduct] = useState(null);
 
 
 
@@ -247,6 +251,7 @@ function ScanFood() {
   useEffect(() => {
     return () => {
       activeScanRef.current?.controller?.abort();
+      productAbortRef.current?.abort();
 
       activeScanRef.current = null;
     };
@@ -258,6 +263,9 @@ function ScanFood() {
   // ===================================
 
   const clearScan = () => {
+    setConfirmedBarcodeProduct(null);
+    productAbortRef.current?.abort();
+    setConfirmedProduct(null);
     setConfirmedExpiry(null);
     setCapturedImage(null);
     setScanImage(null);
@@ -329,6 +337,7 @@ function ScanFood() {
   // ===================================
 
   const handleClose = () => {
+    productAbortRef.current?.abort();
     activeScanRef.current?.controller?.abort();
 
     activeScanRef.current = null;
@@ -810,25 +819,31 @@ function ScanFood() {
 
       // =================================
       // PRODUCT SCANNING
-      // OPTIMIZED PADDLEOCR + GEMINI
+      // DIRECT GEMINI PRODUCT RECOGNITION
       // =================================
 
       if (selectedMode === "product") {
-        console.log("Starting optimized product recognition...");
-
-        const result = await recognizeProductFast(
-          capturedImage,
-          scanImage,
-          scanToken.controller.signal
-        );
-
-        if (!isCurrent()) return;
-
-        if (!result || typeof result !== "object") {
-          throw new Error("Product recognition returned no result.");
+        const productAbort = scanToken.controller;
+        productAbortRef.current = productAbort;
+        setConfirmedProduct(null);
+        try {
+          const result = await recognizeSmartProductPhoto(scanImage || capturedImage, {
+            signal: productAbort.signal,
+          });
+          if (!isCurrent() || productAbort.signal.aborted) return;
+          setProductResult(result);
+          setProductRevision(value => value + 1);
+        } catch (error) {
+          if (!isCurrent() || productAbort.signal.aborted) return;
+          setProductResult({
+            status: "review", recognized: false, foodType: "unknown",
+            productName: "", alternatives: [], source: "manual",
+            notes: error.message || "Enter food details manually.",
+          });
+          setProductRevision(value => value + 1);
+        } finally {
+          if (productAbortRef.current === productAbort) productAbortRef.current = null;
         }
-        console.log("PRODUCT UI RESULT:", result);
-        setProductResult(result);
         return;
       }
 
@@ -1141,14 +1156,15 @@ function ScanFood() {
 
           {hasProductResult && !analyzing && (
 
-            <ScanRecognitionResult
-
-              mode="product"
-
+            <SmartProductConfirmation
+              key={productRevision}
               result={productResult}
-
+              busy={analyzing}
+              confirmedResult={confirmedProduct}
+              onConfirm={setConfirmedProduct}
+              onInvalidate={() => setConfirmedProduct(null)}
+              onReadAI={handleUsePhoto}
               onScanAgain={handleRetake}
-
             />
 
           )}
@@ -1322,31 +1338,17 @@ function ScanFood() {
         {hasBarcode && !analyzing && (
           <>
 
-            <BarcodeConfirmation
+            <CatalogueBarcodeConfirmation
               key={
                 `${barcodeResult.source}-${barcodeResult.barcode}-${barcodeRevision}`
               }
               barcodeResult={barcodeResult}
               onScanAgain={handleRetake}
+              onConfirm={setConfirmedBarcodeProduct}
+              confirmedProduct={confirmedBarcodeProduct}
+              onInvalidate={() => setConfirmedBarcodeProduct(null)}
+              onReadAI={capturedImage ? runBarcodeAI : undefined}
             />
-
-
-            {/* RE-READ INCORRECT BARCODE */}
-
-            {capturedImage && (
-              <button
-                type="button"
-                onClick={runBarcodeAI}
-                style={{
-                  ...actionButtonStyle,
-                  borderColor: "#d97706",
-                  color: "#fbbf24",
-                  margin: "12px",
-                }}
-              >
-                Re-read with AI
-              </button>
-            )}
 
           </>
         )}

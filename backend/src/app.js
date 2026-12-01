@@ -9,6 +9,8 @@ import authRoutes from "./routes/authRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import historyRoutes from "./routes/historyRoutes.js";
 import visionRoutes from "./routes/visionRoutes.js";
+import { requireAuth } from "./middleware/authMiddleware.js";
+import { createProductCatalogueRouter } from "./routes/productCatalogueRoutes.js";
 
 dotenv.config();
 
@@ -58,6 +60,10 @@ app.use("/api/foods", foodRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/history", historyRoutes);
+app.use("/api/product-catalogue", createProductCatalogueRouter({
+  requireAuth,
+  getUserId: req => req.session.userId,
+}));
 
 app.use(
   "/api/vision",
