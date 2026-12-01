@@ -8,7 +8,7 @@ export function createProductDraft(result = {}) {
     productName: text(result.productName), foodType,
     category: FOOD_CATEGORIES.includes(result.category) ? result.category : "Unknown",
     brand: foodType === "packaged" ? text(result.brand) : "",
-    quantity: text(result.quantity, 80),
+    quantity: result.quantity == null || String(result.quantity).trim() === "" ? "1" : String(result.quantity),
     suggestedStorage: STORAGE_OPTIONS.includes(result.suggestedStorage) ? result.suggestedStorage : "Unknown",
     source: text(result.source) || "manual",
   };
@@ -22,7 +22,11 @@ export function confirmProductDraft(draft) {
   const clean = createProductDraft(draft);
   if (!clean.productName) throw new Error("Enter a food name before confirming.");
   if (clean.foodType === "unknown") throw new Error("Choose packaged or unpackaged food.");
-  return { ...clean, confirmed: true };
+  const quantity = Number(clean.quantity);
+  if (!/^\d+$/.test(clean.quantity) || !Number.isSafeInteger(quantity) || quantity < 1) {
+    throw new Error("Quantity must be a positive whole number.");
+  }
+  return { ...clean, quantity, confirmed: true };
 }
 
 export function normalizeProductResult(result) {

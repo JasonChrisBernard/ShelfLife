@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createProductDraft, confirmProductDraft, FOOD_CATEGORIES, STORAGE_OPTIONS } from "../utils/productDraft.js";
 import "./SmartProductConfirmation.css";
 
-export default function SmartProductConfirmation({ result, busy = false, confirmedResult, onConfirm, onInvalidate, onReadAI, onScanAgain }) {
+export default function SmartProductConfirmation({ result, busy = false, canReadAI = true, confirmedResult, onConfirm, onInvalidate, onReadAI, onScanAgain }) {
   const [draft, setDraft] = useState(() => createProductDraft(result));
   const [editing, setEditing] = useState(result.status === "review");
   const [manual, setManual] = useState(false);
@@ -10,6 +10,10 @@ export default function SmartProductConfirmation({ result, busy = false, confirm
   const nonFood = result.status === "non-food" && !manual;
   const recognized = result.recognized === true && !manual;
   const confirmed = Boolean(confirmedResult);
+  const quantityText = String(draft.quantity);
+  const quantityValue = quantityText.trim() === "" ? 1 : Number(quantityText);
+  const quantityValid = quantityText.trim() === "" || (/^\d+$/.test(quantityText) && Number.isSafeInteger(quantityValue) && quantityValue >= 1);
+  const manualEntry = manual || result.source === "manual";
 
   const change = (field, value) => {
     // Preserve spaces while typing; normalize only when confirming.
@@ -36,8 +40,8 @@ export default function SmartProductConfirmation({ result, busy = false, confirm
         <span className="product-review__icon" aria-hidden="true">{confirmed || recognized ? "✓" : "?"}</span>
         <div>
           <span className="product-review__eyebrow">PRODUCT SCANNER</span>
-          <h2>{confirmed ? "Food Confirmed" : nonFood ? "No Food Detected" : recognized ? "Food Recognized" : "Review Food"}</h2>
-          <p>{confirmed ? "Your food details are ready for the next step." : nonFood ? "Please point your camera at a food item." : recognized ? "Check the details below before confirming." : "Choose a possible match or enter the food details."}</p>
+          <h2>{confirmed ? "Food Confirmed" : manualEntry ? "Register Manually" : nonFood ? "No Food Detected" : recognized ? "Food Recognized" : "Review Food"}</h2>
+          <p>{confirmed ? "Your food details are ready for the next step." : manualEntry ? "Enter your food details below, then confirm them to continue." : nonFood ? "Please point your camera at a food item." : recognized ? "Check the details below before confirming." : "Choose a possible match or enter the food details."}</p>
         </div>
       </header>
       {result.notes && !confirmed && <p className="product-review__note">{result.notes}</p>}
@@ -60,10 +64,18 @@ export default function SmartProductConfirmation({ result, busy = false, confirm
           <label>Category
             {editing ? <select value={draft.category} onChange={event => change("category", event.target.value)}>{FOOD_CATEGORIES.map(item => <option key={item}>{item}</option>)}</select> : <strong>{draft.category}</strong>}
           </label>
-          <label>Brand {draft.foodType === "packaged" && editing ? <input maxLength={200} value={draft.brand} placeholder="Optional" onChange={event => change("brand", event.target.value)} /> : <strong>{draft.foodType === "unpackaged" ? "Not applicable" : draft.brand || "Not identified"}</strong>}</label>
-          <label>Quantity <span className="product-review__optional">optional</span>
-            <input maxLength={80} value={draft.quantity} placeholder="Enter manually, e.g. 3 apples" onChange={event => change("quantity", event.target.value)} />
-          </label>
+          <label>Brand {editing && draft.foodType !== "unpackaged" ? <input maxLength={200} value={draft.brand} placeholder="Enter brand (optional)" onChange={event => change("brand", event.target.value)} /> : <strong>{draft.foodType === "unpackaged" ? "Not applicable" : draft.brand || "Not identified"}</strong>}</label>
+          <div className="product-review__quantity">Quantity <span className="product-review__optional">optional</span>
+            <div className="product-review__quantity-control">
+              <button type="button" aria-label="Decrease quantity" disabled={busy || !quantityValid || quantityValue <= 1} onClick={() => change("quantity", String(quantityValue - 1))}>−</button>
+              <input aria-label="Quantity" type="text" inputMode="numeric" aria-invalid={!quantityValid} value={draft.quantity} placeholder="1"
+                onChange={event => change("quantity", event.target.value)}
+                onBlur={() => { if (quantityText.trim() === "") change("quantity", "1"); }} />
+              <button type="button" aria-label="Increase quantity" disabled={busy || !quantityValid || quantityValue >= Number.MAX_SAFE_INTEGER} onClick={() => change("quantity", String(quantityValue + 1))}>+</button>
+            </div>
+            <small>Number of packages</small>
+            {!quantityValid && <small className="product-review__error" role="alert">Enter a positive whole number.</small>}
+          </div>
           <label>Suggested storage
             {editing ? <select value={draft.suggestedStorage} onChange={event => change("suggestedStorage", event.target.value)}>{STORAGE_OPTIONS.map(item => <option key={item}>{item}</option>)}</select> : <strong>{draft.suggestedStorage}</strong>}
           </label>
@@ -72,16 +84,16 @@ export default function SmartProductConfirmation({ result, busy = false, confirm
         {error && <p className="product-review__error" role="alert">{error}</p>}
         {confirmed && <p className="product-review__success" role="status">✓ Details confirmed for this scan.</p>}
         <div className="product-review__actions">
-          <button className="product-review__primary" type="submit" disabled={busy || confirmed}>{confirmed ? "Confirmed" : "Confirm Food"}</button>
+          <button className="product-review__primary" type="submit" disabled={busy || confirmed || !quantityValid}>{confirmed ? "Confirmed" : "Confirm Food"}</button>
           {!editing && <button type="button" onClick={edit} disabled={busy}>Edit Details</button>}
-          <button type="button" onClick={onReadAI} disabled={busy}>Re-read with AI</button>
+          {canReadAI && <button type="button" onClick={onReadAI} disabled={busy}>Re-read with AI</button>}
           <button type="button" onClick={onScanAgain} disabled={busy}>Scan Again</button>
         </div>
       </form>}
       {nonFood && <div className="product-review__actions">
         <button type="button" className="product-review__primary" onClick={onScanAgain} disabled={busy}>Scan Again</button>
         <button type="button" disabled={busy} onClick={() => { setManual(true); setDraft(createProductDraft()); setEditing(true); onInvalidate?.(); }}>Enter Manually</button>
-        <button type="button" onClick={onReadAI} disabled={busy}>Re-read with AI</button>
+        {canReadAI && <button type="button" onClick={onReadAI} disabled={busy}>Re-read with AI</button>}
       </div>}
     </section>
   );

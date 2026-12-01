@@ -1164,6 +1164,7 @@ function ScanFood() {
               onConfirm={setConfirmedProduct}
               onInvalidate={() => setConfirmedProduct(null)}
               onReadAI={handleUsePhoto}
+              canReadAI={Boolean(capturedImage)}
               onScanAgain={handleRetake}
             />
 
@@ -1287,6 +1288,25 @@ function ScanFood() {
           </>
         )}
 
+
+        {selectedMode === "product" && !hasProductResult && !analyzing && (
+          <button
+            type="button"
+            style={{ ...actionButtonStyle, margin: "10px" }}
+            onClick={() => {
+              if (activeScanRef.current) return;
+              setAnalysisError("");
+              setConfirmedProduct(null);
+              setProductResult({
+                status: "review", recognized: false, source: "manual",
+                productName: "", foodType: "unknown", alternatives: [],
+              });
+              setProductRevision(value => value + 1);
+            }}
+          >
+            Register Manually
+          </button>
+        )}
 
         {/* PHOTO PREVIEW CONTROLS */}
 

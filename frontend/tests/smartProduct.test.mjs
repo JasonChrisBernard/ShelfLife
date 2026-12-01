@@ -11,9 +11,9 @@ test("manual drafts start empty and do not guess food type", () => {
   assert.equal(createProductDraft().foodType, "unknown");
 });
 test("confirmation trims name and retains manually entered quantity", () => {
-  const result = confirmProductDraft({ ...food, productName: " Apple ", quantity: " 3 apples " });
+  const result = confirmProductDraft({ ...food, productName: " Apple ", quantity: "3" });
   assert.equal(result.productName, "Apple");
-  assert.equal(result.quantity, "3 apples");
+  assert.equal(result.quantity, 3);
   assert.equal(result.confirmed, true);
 });
 test("manual confirmation requires a name and food type", () => {
@@ -33,7 +33,7 @@ test("alternative selection requires a fresh confirmation", () => {
 test("high confidence food is recognized and AI quantity is discarded", () => {
   const result = normalizeProductResult({ ...food, quantity: "500 g" });
   assert.equal(result.status, "recognized");
-  assert.equal(result.quantity, "");
+  assert.equal(result.quantity, "1");
 });
 test("low confidence or multiple different foods require review", () => {
   for (const change of [{ confidence: 0.4 }, { confidence: undefined }, { multipleFoods: true }, { productName: "" }]) {
@@ -73,4 +73,14 @@ test("cancellation propagates during a request, even when the transport ignores 
   } });
   await assert.rejects(promise, { name: "AbortError" });
   assert.equal(requestSignal.aborted, true);
+});
+
+test("quantity defaults to one for new and blank drafts", () => {
+  assert.equal(createProductDraft().quantity, "1");
+  assert.equal(confirmProductDraft({ ...food, quantity: "" }).quantity, 1);
+});
+test("quantity rejects zero, negatives, decimals, text and unsafe integers", () => {
+  for (const quantity of ["0", "-1", "1.5", "3 apples", "9007199254740992"]) {
+    assert.throws(() => confirmProductDraft({ ...food, quantity }), /positive whole number/);
+  }
 });

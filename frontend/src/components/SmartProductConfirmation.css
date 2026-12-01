@@ -27,6 +27,11 @@
 .product-review input, .product-review select { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border: 1px solid #46594c; border-radius: 10px; background: #0d1510; color: #f1f6f2; font: inherit; font-size: 15px; color-scheme: dark; }
 .product-review input::placeholder { color: #8e9e93; }
 .product-review__optional { color: #8e9e93; font-size: 12px; }
+.product-review__quantity { min-width: 0; color: #aab9ae; font-size: 13px; }
+.product-review__quantity-control { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.product-review__quantity-control input { min-width: 0; text-align: center; font-weight: 600; }
+.product-review__quantity-control button { flex: 0 0 44px; padding: 8px; }
+.product-review__quantity small { display: block; margin-top: 6px; }
 .product-review__actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 20px; border-top: 1px solid #ffffff12; }
 .product-review button { min-height: 44px; padding: 11px 16px; border: 1px solid #46594c; border-radius: 11px; color: #e5eee8; background: transparent; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s; }
 .product-review button:hover:not(:disabled) { background: #ffffff10; }
