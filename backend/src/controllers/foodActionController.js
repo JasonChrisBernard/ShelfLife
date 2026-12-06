@@ -30,6 +30,7 @@ export const markFoodAction = async (req, res) => {
     const food = await Food.findOne({
       _id: req.params.id,
       userId: req.session.userId,
+      registrationStatus: { $ne: "pending" },
     });
 
     if (!food) {
@@ -42,7 +43,7 @@ export const markFoodAction = async (req, res) => {
 
     // Check quantity
     if (
-      !actionQuantity ||
+      !Number.isSafeInteger(actionQuantity) ||
       actionQuantity <= 0 ||
       actionQuantity > food.quantity
     ) {
@@ -75,6 +76,9 @@ export const markFoodAction = async (req, res) => {
       foodName: food.name,
       quantity: actionQuantity,
       category: food.category,
+      catalogueProductId: food.catalogueProductId,
+      foodSnapshot: Object.fromEntries(["name", "brand", "category", "foodType", "barcode", "packageSize", "weight", "measurementUnit",
+        "manufacturingDate", "expiryDate", "storageLocation", "recognitionSource", "provenance", "quantity"].map(field => [field, food[field]])),
       action,
       wasteReason:
         action === "WASTED"

@@ -14,6 +14,7 @@ import {
 } from "../controllers/foodActionController.js";
 
 import { requireAuth } from "../middleware/authMiddleware.js";
+import { registerFoodDraft } from "../controllers/foodRegistrationController.js";
 
 const router = express.Router();
 
@@ -28,6 +29,7 @@ router.get("/expired", getExpiredFoods);
 
 // POST
 router.post("/", createFood);
+router.post("/register", registerFoodDraft);
 
 router.post("/:id/action", markFoodAction);
 

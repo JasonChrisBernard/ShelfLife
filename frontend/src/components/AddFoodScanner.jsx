@@ -1,6 +1,7 @@
 function AddFoodScanner({
   selectedMode,
   onSelectMode,
+  disabled = false,
 }) {
   const scannerModes = [
     {
@@ -31,6 +32,7 @@ function AddFoodScanner({
       {scannerModes.map((mode) => (
         <button
           key={mode.id}
+          disabled={disabled}
           className={
             selectedMode === mode.id
               ? "scanner-mode-card active"

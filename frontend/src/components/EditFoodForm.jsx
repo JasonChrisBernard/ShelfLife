@@ -7,7 +7,8 @@ function EditFoodForm({ food, onUpdateFood, onCancel }) {
     category: food.category,
     storageLocation: food.storageLocation,
     purchaseDate: food.purchaseDate.slice(0, 10),
-    expiryDate: food.expiryDate.slice(0, 10),
+    manufacturingDate: food.manufacturingDate?.slice(0, 10) || "",
+    expiryDate: food.expiryDate?.slice(0, 10) || "",
   });
 
   const handleChange = (event) => {
@@ -60,7 +61,10 @@ function EditFoodForm({ food, onUpdateFood, onCancel }) {
         onChange={handleChange}
       />
 
+      <label>Manufacturing date (optional)<input name="manufacturingDate" type="date"
+        value={formData.manufacturingDate} onChange={handleChange} /></label>
       <input
+        aria-label="Expiry date (optional)"
         name="expiryDate"
         type="date"
         value={formData.expiryDate}

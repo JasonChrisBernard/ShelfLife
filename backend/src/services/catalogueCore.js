@@ -55,7 +55,8 @@ export function createCatalogueService({ repository, providers, now = Date.now }
   const db = operation => catalogueDeadline(operation, { timeoutMs: 500 });
   const personalView = (record, gtin) => ({
     productName: record.productName, brand: record.brand || "", category: record.category || "",
-    packageSize: record.packageSize || "", gtin, foodType: "packaged", source: "MongoDB catalogue",
+    packageSize: record.packageSize || "", gtin, foodType: record.foodType || "packaged", source: "MongoDB catalogue",
+    recognitionSource: record.source,
   });
 
   async function external(gtin) {

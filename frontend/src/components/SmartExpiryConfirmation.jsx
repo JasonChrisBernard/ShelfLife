@@ -7,7 +7,8 @@ export default function SmartExpiryConfirmation({ result, canReadAI, busy, onRea
   const [dateFormat, setDateFormat] = useState(result.dateFormat || null);
   const [checked, setChecked] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  const valid = isValidISODate(expiry) && (!manufacturing || (isValidISODate(manufacturing) && manufacturing < expiry));
+  const valid = (!expiry || isValidISODate(expiry)) && (!manufacturing || isValidISODate(manufacturing)) &&
+    (!manufacturing || !expiry || manufacturing < expiry);
   const edit = setter => event => { setter(event.target.value); setDateFormat(null); setChecked(false); setConfirmed(false); onConfirm(null); };
   const formatNames = { DMY: "Day / Month / Year", MDY: "Month / Day / Year", YMD: "Year / Month / Day", mixed: "Mixed formats" };
   const displayDate = value => {
@@ -65,13 +66,13 @@ export default function SmartExpiryConfirmation({ result, canReadAI, busy, onRea
           <span className="expiry-review__date-caption">{manufacturing ? displayDate(manufacturing) : "Leave blank if not printed"}</span>
         </label>
         <label className="expiry-review__date expiry-review__date--expiry">
-          <span>Expiry date <small>Required</small></span>
-          <input type="date" value={expiry} onChange={edit(setExpiry)} disabled={busy} required />
-          <span className="expiry-review__date-caption">{displayDate(expiry)}</span>
+          <span>Expiry date <small>Optional</small></span>
+          <input type="date" value={expiry} onChange={edit(setExpiry)} disabled={busy} />
+          <span className="expiry-review__date-caption">{expiry ? displayDate(expiry) : "Leave blank if not printed"}</span>
         </label>
       </div>
 
-      {!valid && <p className="expiry-review__notice" role="status">Enter a valid expiry date after the manufacturing date, if provided.</p>}
+      {!valid && <p className="expiry-review__notice" role="status">Enter valid calendar dates. When both dates are provided, expiry must be after manufacturing.</p>}
       {!result.pairOptions && result.candidates?.some(candidate => candidate.options.length > 1) &&
         <div className="expiry-review__notice">
           <p>Some dates have more than one possible reading:</p>
@@ -92,22 +93,25 @@ export default function SmartExpiryConfirmation({ result, canReadAI, busy, onRea
         <input type="checkbox" checked={checked} disabled={busy} onChange={event => {
           setChecked(event.target.checked); setConfirmed(false); onConfirm(null);
         }} />
-        <span><strong>I have checked the packaging</strong>
-          <span>{result.pairOptions ? "The printed format and both date meanings are correct." : "These dates match the dates printed on the product."}</span>
+        <span><strong>I have reviewed the dates</strong>
+          <span>The entered dates match the packaging. Any unavailable dates have been left blank.</span>
         </span>
       </label>
 
       <div className="expiry-review__actions">
         <button className="expiry-review__button expiry-review__button--primary" type="button"
           disabled={busy || !valid || !checked} onClick={() => {
-            onConfirm({ ...result, dateFormat, manufacturingDate: manufacturing || null, expiryDate: expiry, confirmed: true });
+            onConfirm({ ...result, dateFormat, manufacturingDate: manufacturing || null, expiryDate: expiry || null, confirmed: true });
             setConfirmed(true);
           }}>{confirmed ? "Dates confirmed" : "Confirm dates"}<span aria-hidden="true">{confirmed ? "\u2713" : "\u2192"}</span></button>
         {canReadAI && <button className="expiry-review__button" type="button" disabled={busy} onClick={onReadAI}>Re-read with AI</button>}
         <button className="expiry-review__button expiry-review__button--quiet" type="button" disabled={busy} onClick={onScanAgain}>Scan again</button>
       </div>
       {confirmed && <p className="expiry-review__success" role="status">
-        <span aria-hidden="true">&#10003;</span> Expiry confirmed for <strong>{displayDate(confirmedResult?.expiryDate || expiry)}</strong>.
+        <span aria-hidden="true">&#10003;</span> {expiry
+          ? <>Expiry confirmed for <strong>{displayDate(confirmedResult?.expiryDate || expiry)}</strong>.</>
+          : manufacturing ? "Manufacturing date confirmed. No expiry date entered."
+          : "Date review completed. No dates entered."}
       </p>}
     </section>
   );

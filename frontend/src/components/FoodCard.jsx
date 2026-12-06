@@ -50,6 +50,11 @@ function FoodCard({
         <h3>{food.name}</h3>
 
         <p>Quantity: {food.quantity}</p>
+        {food.brand && <p>Brand: {food.brand}</p>}
+        {food.packageSize && <p>Package size: {food.packageSize}</p>}
+        {food.weight != null && <p>Weight / amount: {food.weight} {food.measurementUnit} per item</p>}
+        {food.barcode && <p>Barcode: {food.barcode}</p>}
+        {food.recognitionSource && <p>Recognition source: {food.recognitionSource}</p>}
 
         <p>
           Category: {food.category}
@@ -61,13 +66,13 @@ function FoodCard({
 
         <p>
           Expiry:{" "}
-          {new Date(
+          {food.expiryDate ? new Date(
             food.expiryDate
-          ).toLocaleDateString()}
+          ).toLocaleDateString() : "Not specified"}
         </p>
 
         <p>
-          Days remaining: {food.daysRemaining}
+          Days remaining: {food.daysRemaining ?? "Not specified"}
         </p>
 
         <p className="expiry-status">

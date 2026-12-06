@@ -28,10 +28,12 @@ const foodHistorySchema = new mongoose.Schema(
 
     category: {
       type: String,
-      required: true,
+      default: "",
       trim: true,
     },
 
+    catalogueProductId: { type: mongoose.Schema.Types.ObjectId, ref: "CatalogueProduct" },
+    foodSnapshot: mongoose.Schema.Types.Mixed,
     action: {
       type: String,
       required: true,

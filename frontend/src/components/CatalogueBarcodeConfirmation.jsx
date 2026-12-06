@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { cleanCatalogueBarcode, lookupCatalogueProduct, registerCatalogueProduct } from "../services/productCatalogueService.js";
+import { cleanCatalogueBarcode, lookupCatalogueProduct } from "../services/productCatalogueService.js";
 import "./CatalogueBarcodeConfirmation.css";
 
 const emptyDetails = () => ({ productName: "", brand: "", category: "", packageSize: "" });
-export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgain, onConfirm, onInvalidate, onReadAI, confirmedProduct }) {
+export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgain, onConfirm, onInvalidate, onReadAI, confirmedProduct, initialQuantity = 1, onBusyChange, onUseProductScanner }) {
   const [barcode, setBarcode] = useState(barcodeResult.barcode || "");
   const [product, setProduct] = useState(null);
   const [status, setStatus] = useState("idle");
@@ -14,7 +14,7 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
   const [draft, setDraft] = useState(emptyDetails);
   const [independent, setIndependent] = useState(false);
   const [checked, setChecked] = useState(false);
-  const [quantity, setQuantity] = useState("1");
+  const [quantity, setQuantity] = useState(() => String(initialQuantity));
   const quantityId = useId();
   const quantityValue = quantity.trim() === "" ? 1 : Number(quantity);
   const quantityValid = quantity.trim() === "" ||
@@ -22,7 +22,13 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
   const quantityDisabled = Boolean(busy) || (Boolean(confirmedProduct) && !editing);
   const requestRef = useRef(null);
 
-  useEffect(() => () => { requestRef.current?.abort(); requestRef.current = null; }, []);
+  useEffect(() => () => {
+    if (requestRef.current) {
+      requestRef.current.abort();
+      requestRef.current = null;
+      onBusyChange?.(false);
+    }
+  }, [onBusyChange]);
   const invalidate = () => { onInvalidate?.(); setChecked(false); };
   const changeQuantity = value => {
     setQuantity(String(value));
@@ -44,6 +50,7 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
     if (requestRef.current) return;
     const controller = new AbortController();
     requestRef.current = controller;
+    onBusyChange?.(true);
     setBusy(kind); setError(""); invalidate();
     try {
       const result = await operation(controller.signal);
@@ -60,7 +67,7 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
         if (kind === "lookup") { setStatus("unavailable"); setEditing(true); }
       }
     } finally {
-      if (requestRef.current === controller) { requestRef.current = null; setBusy(""); }
+      if (requestRef.current === controller) { requestRef.current = null; setBusy(""); onBusyChange?.(false); }
     }
   };
   const lookup = event => {
@@ -73,13 +80,26 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
   const save = event => {
     event.preventDefault();
     if (!quantityValid) { setError("Quantity must be a positive whole number."); return; }
-    return run("save", signal => registerCatalogueProduct(barcode, { ...draft, independentEntry: independent }, { signal }));
+    if (!independent || !draft.productName.trim()) return;
+    try {
+      cleanCatalogueBarcode(barcode);
+      setProduct({ ...draft, productName: draft.productName.trim(), foodType: "packaged", source: "Manual Entry" });
+      setStatus("found"); setEditing(false); setChecked(false); setError("");
+    } catch (failure) { setError(failure.message); }
   };
   const confirm = () => {
     if (!product || !checked || busy || editing || confirmedProduct) return;
     if (!quantityValid) { setError("Quantity must be a positive whole number."); return; }
     setQuantity(String(quantityValue));
     onConfirm({ ...product, barcode: cleanCatalogueBarcode(barcode), foodType: "packaged", quantity: quantityValue, confirmed: true });
+  };
+
+  const useProductScanner = () => {
+    if (busy || status !== "unknown" || !onUseProductScanner) return;
+    if (!quantityValid) { setError("Quantity must be a positive whole number."); return; }
+    try {
+      onUseProductScanner({ barcode: cleanCatalogueBarcode(barcode), quantity: quantityValue });
+    } catch (failure) { setError(failure.message); }
   };
 
   const quantityControl = <div className="catalogue-card__quantity">
@@ -103,11 +123,11 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
   return <section className={`catalogue-card ${status === "found" ? "catalogue-card--found" : ""}`} aria-label="Barcode product catalogue" aria-busy={Boolean(busy)}>
     <header><span className="catalogue-card__eyebrow">BARCODE SCANNER</span>
       <h2>{confirmedProduct ? "Product Confirmed" : busy === "lookup" ? "Finding Product…" : status === "found" ? "Product Found" : status === "unknown" ? "Unknown Product" : status === "unavailable" ? "Lookup Unavailable" : "Check Your Barcode"}</h2>
-      <p>{status === "unknown" ? "Register the details once to find this product in your catalogue next time." : status === "unavailable" ? "Retry the lookup or enter the product details from its packaging." : "Check the barcode number against the packaging before continuing."}</p>
+      <p>{status === "unknown" ? "Enter the product details or identify it with Gemini. Your catalogue is saved when you add the food." : status === "unavailable" ? "Retry the lookup or enter the product details from its packaging." : "Check the barcode number against the packaging before continuing."}</p>
     </header>
     <form className="catalogue-card__lookup" onSubmit={lookup}>
       <label>Barcode number<input type="text" inputMode="numeric" maxLength={14} required value={barcode} disabled={Boolean(busy)}
-        onChange={event => { setBarcode(event.target.value.replace(/\D/g, "")); setQuantity("1"); setProduct(null); setStatus("idle"); setEditing(false); setDraft(emptyDetails()); setIndependent(false); setError(""); setWarnings([]); invalidate(); }} /></label>
+        onChange={event => { setBarcode(event.target.value.replace(/\D/g, "")); setQuantity(String(initialQuantity)); setProduct(null); setStatus("idle"); setEditing(false); setDraft(emptyDetails()); setIndependent(false); setError(""); setWarnings([]); invalidate(); }} /></label>
       <button type="submit" disabled={Boolean(busy)}>{busy === "lookup" ? "Looking up…" : "Confirm & Find Product"}</button>
     </form>
     <div aria-live="polite">
@@ -128,9 +148,14 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
       {product.source === "UPCitemdb" && <p className="catalogue-card__attribution">Suggestion from <a href="https://www.upcitemdb.com" target="_blank" rel="noreferrer">UPCitemdb</a>. Check it against the packaging.</p>}
       {!editing && <label className="catalogue-card__check"><input type="checkbox" checked={checked} disabled={Boolean(busy)} onChange={event => { setChecked(event.target.checked); onInvalidate?.(); }} />This is a food product and the details match the packaging.</label>}
     </>}
+    {status === "unknown" && onUseProductScanner && <div className="catalogue-card__notice">
+      <p>Scan the front of the packaging to identify this food with Gemini, or enter its details below.</p>
+      <button type="button" className="catalogue-card__primary" onClick={useProductScanner}
+        disabled={Boolean(busy) || !quantityValid}>Scan Product with Gemini</button>
+    </div>}
     {editing && <form className="catalogue-card__editor" onSubmit={save}>
       <h3>{product?.source === "MongoDB catalogue" ? "Correct Product Details" : "Register Your Product"}</h3>
-      <p>Enter the details printed on your packaging. These details are saved only to your account.</p>
+      <p>Enter the details printed on your packaging. Confirm &amp; Add Food saves them to your account after final review.</p>
       <fieldset disabled={Boolean(busy)}>
         <legend className="catalogue-card__sr-only">Product details</legend>
         {[["productName", "Product name", 200], ["brand", "Brand (optional)", 120], ["category", "Category (optional)", 200], ["packageSize", "Package size (optional)", 80]].map(([field, label, maxLength]) =>
@@ -140,7 +165,7 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
       </fieldset>
       {!product && <dl className="catalogue-card__quantity-registration">{quantityControl}</dl>}
       <label className="catalogue-card__check"><input type="checkbox" checked={independent} required disabled={Boolean(busy)} onChange={event => setIndependent(event.target.checked)} />I entered these food details from the packaging.</label>
-      <div className="catalogue-card__actions"><button className="catalogue-card__primary" type="submit" disabled={Boolean(busy) || !independent || !draft.productName.trim() || !quantityValid}>{busy === "save" ? "Saving…" : "Save to My Catalogue"}</button>
+      <div className="catalogue-card__actions"><button className="catalogue-card__primary" type="submit" disabled={Boolean(busy) || !independent || !draft.productName.trim() || !quantityValid}>Use These Details</button>
         {product && <button type="button" disabled={Boolean(busy)} onClick={() => setEditing(false)}>Cancel Edit</button>}</div>
     </form>}
     {confirmedProduct && <p className="catalogue-card__success" role="status">✓ Product confirmed for this scan.</p>}
@@ -148,7 +173,7 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
       {product && !editing && <button type="button" className="catalogue-card__primary" onClick={confirm} disabled={Boolean(busy) || !checked || Boolean(confirmedProduct) || !quantityValid}>{confirmedProduct ? "Confirmed" : "Confirm Product"}</button>}
       {!editing && <button type="button" onClick={openEditor} disabled={Boolean(busy)}>{product ? "Register / Correct Details" : "Register Manually"}</button>}
       {onReadAI && <button type="button" disabled={Boolean(busy)} onClick={() => { invalidate(); onReadAI(); }}>Re-read with AI</button>}
-      <button type="button" onClick={onScanAgain}>Scan Again</button>
+      <button type="button" onClick={onScanAgain} disabled={Boolean(busy)}>Scan Again</button>
     </div>
   </section>;
 }

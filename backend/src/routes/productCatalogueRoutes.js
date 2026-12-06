@@ -5,8 +5,13 @@ import { createCatalogueService } from "../services/catalogueCore.js";
 import { createCatalogueProviders } from "../services/catalogueProviders.js";
 
 export async function ensureCatalogueIndexes() {
-  // Create only the declared indexes; do not drop any existing indexes.
+  // Install the replacement before removing the old null-restricting unique index.
+  // Existing owner+GTIN uniqueness and all catalogue documents remain intact.
   await Promise.all([CatalogueProduct.createIndexes(), OpenFoodFactsCache.createIndexes()]);
+  const indexes = await CatalogueProduct.collection.indexes();
+  const legacy = indexes.find(index => index.name === "ownerId_1_gtin_1" && index.unique && !index.partialFilterExpression &&
+    index.key.ownerId === 1 && index.key.gtin === 1 && Object.keys(index.key).length === 2);
+  if (legacy) await CatalogueProduct.collection.dropIndex(legacy.name);
 }
 
 export const catalogueRepository = {

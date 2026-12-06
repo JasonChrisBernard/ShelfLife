@@ -141,6 +141,9 @@ function History() {
 
                         <h3>
                           {item.foodName}
+                          {item.foodSnapshot?.weight != null && <small style={{ display: "block" }}>
+                            {item.foodSnapshot.weight} {item.foodSnapshot.measurementUnit} per item
+                          </small>}
                         </h3>
 
                         <p>

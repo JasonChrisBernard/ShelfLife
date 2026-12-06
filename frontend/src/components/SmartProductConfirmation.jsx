@@ -2,8 +2,8 @@ import { useState } from "react";
 import { createProductDraft, confirmProductDraft, FOOD_CATEGORIES, STORAGE_OPTIONS } from "../utils/productDraft.js";
 import "./SmartProductConfirmation.css";
 
-export default function SmartProductConfirmation({ result, busy = false, canReadAI = true, confirmedResult, onConfirm, onInvalidate, onReadAI, onScanAgain }) {
-  const [draft, setDraft] = useState(() => createProductDraft(result));
+export default function SmartProductConfirmation({ result, busy = false, canReadAI = true, confirmedResult, onConfirm, onInvalidate, onReadAI, onScanAgain, initialQuantity }) {
+  const [draft, setDraft] = useState(() => createProductDraft({ ...result, quantity: initialQuantity ?? result.quantity ?? 1 }));
   const [editing, setEditing] = useState(result.status === "review");
   const [manual, setManual] = useState(false);
   const [error, setError] = useState("");
@@ -92,7 +92,7 @@ export default function SmartProductConfirmation({ result, busy = false, canRead
       </form>}
       {nonFood && <div className="product-review__actions">
         <button type="button" className="product-review__primary" onClick={onScanAgain} disabled={busy}>Scan Again</button>
-        <button type="button" disabled={busy} onClick={() => { setManual(true); setDraft(createProductDraft()); setEditing(true); onInvalidate?.(); }}>Enter Manually</button>
+        <button type="button" disabled={busy} onClick={() => { setManual(true); setDraft(createProductDraft({ quantity: initialQuantity ?? 1 })); setEditing(true); onInvalidate?.(); }}>Enter Manually</button>
         {canReadAI && <button type="button" onClick={onReadAI} disabled={busy}>Re-read with AI</button>}
       </div>}
     </section>

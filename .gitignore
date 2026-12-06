@@ -11,3 +11,6 @@ dist-ssr/
 *.log
 __pycache__/
 *.pyc
+test-results/
+playwright-report/
+.qa-results/

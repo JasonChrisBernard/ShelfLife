@@ -1,0 +1,273 @@
+.draft-editor {
+  box-sizing: border-box;
+  width: min(94%, 560px);
+  max-height: 90dvh;
+  padding: 0;
+
+  background: #171717;
+  color: #f5f5f5;
+
+  border: 1px solid #383838;
+  border-radius: 20px;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.draft-editor::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.draft-editor__form {
+  padding: 24px;
+}
+
+.draft-editor__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.draft-editor__header span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #4ade80;
+}
+
+.draft-editor__header h2 {
+  margin: 8px 0;
+  font-size: 24px;
+}
+
+.draft-editor__header p,
+.draft-editor__hint {
+  color: #a3a3a3;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.draft-editor__header button {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+
+  background: #292929;
+  color: #fff;
+  border: 1px solid #444;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.draft-editor__section {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #333;
+}
+
+.draft-editor__section h3 {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+
+.draft-editor__field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.draft-editor__field > span {
+  font-size: 13px;
+  color: #d4d4d4;
+  font-weight: 500;
+}
+
+.draft-editor__field small {
+  font-size: 11px;
+  color: #a3a3a3;
+}
+
+.draft-editor input,
+.draft-editor select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px;
+
+  background: #222;
+  color: #f5f5f5;
+  border: 1px solid #444;
+  border-radius: 10px;
+
+  font-size: 16px;
+  color-scheme: dark;
+}
+
+.draft-editor input:focus,
+.draft-editor select:focus {
+  outline: 2px solid #4ade80;
+  outline-offset: 1px;
+}
+
+.draft-editor__quantity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.draft-editor__quantity input {
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.draft-editor__quantity button {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+
+  background: #262626;
+  border: 1px solid #444;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.draft-editor__storage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.draft-editor__storage button {
+  min-height: 50px;
+  padding: 12px;
+
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 12px;
+  color: #eee;
+  cursor: pointer;
+}
+
+.draft-editor__storage button.selected,
+.draft-editor__choice.selected {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: #22c55e;
+  color: #4ade80;
+}
+
+.draft-editor__suggestion {
+  color: #86efac;
+  font-size: 13px;
+  padding: 12px;
+  background: rgba(34, 197, 94, 0.08);
+  border-radius: 10px;
+}
+
+.draft-editor__conflicts {
+  margin-top: 20px;
+  padding: 16px;
+
+  background: rgba(245, 158, 11, 0.07);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 14px;
+}
+
+.draft-editor__conflicts h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #fcd34d;
+}
+
+.draft-editor__conflicts p {
+  font-size: 13px;
+  color: #d4d4d4;
+  line-height: 1.6;
+}
+
+.draft-editor__conflict {
+  margin-top: 16px;
+}
+
+.draft-editor__choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+
+  background: #262626;
+  border: 1px solid #555;
+  border-radius: 10px;
+
+  color: #eee;
+  text-align: left;
+  cursor: pointer;
+}
+
+.draft-editor__choice small {
+  font-size: 11px;
+  color: #a3a3a3;
+}
+
+.draft-editor__error {
+  padding: 12px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.draft-editor__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.draft-editor__primary,
+.draft-editor__secondary {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 16px;
+  border-radius: 10px;
+
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.draft-editor__primary {
+  background: #15803d;
+  border: 1px solid #15803d;
+}
+
+.draft-editor__secondary {
+  background: #222;
+  border: 1px solid #444;
+}
+
+.draft-editor button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .draft-editor__form {
+    padding: 16px;
+  }
+
+  .draft-editor__header h2 {
+    font-size: 21px;
+  }
+}

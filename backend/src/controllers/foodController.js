@@ -1,5 +1,6 @@
 import Food from "../models/Food.js";
 import { getExpiryInfo } from "../utils/expiryUtils.js";
+import { normalizeFoodInput } from "../utils/foodInput.js";
 
 export const getFoods = async (req, res) => {
   try {
@@ -8,9 +9,8 @@ export const getFoods = async (req, res) => {
 
     const foods = await Food.find({
       userId: req.session.userId,
-      expiryDate: {
-        $gte: today,
-      },
+      registrationStatus: { $ne: "pending" },
+      $or: [{ expiryDate: { $gte: today } }, { expiryDate: null }],
     });
 
     const foodsWithExpiry = foods.map((food) => {
@@ -33,7 +33,7 @@ export const getFoods = async (req, res) => {
 export const createFood = async (req, res) => {
   try {
     const food = await Food.create({
-      ...req.body,
+      ...normalizeFoodInput(req.body),
       userId: req.session.userId,
     });
 
@@ -47,16 +47,11 @@ export const createFood = async (req, res) => {
 
 export const updateFood = async (req, res) => {
   try {
-    const food = await Food.findOneAndUpdate(
+    const food = await Food.findOne(
       {
         _id: req.params.id,
         userId: req.session.userId,
       },
-      req.body,
-      {
-        returnDocument: "after",
-        runValidators: true,
-      }
     );
 
     if (!food) {
@@ -65,6 +60,9 @@ export const updateFood = async (req, res) => {
       });
     }
 
+    // Validate the combined dates, including an unchanged date on a partial update.
+    food.set(normalizeFoodInput(req.body));
+    await food.save();
     res.status(200).json(food);
   } catch (error) {
     res.status(400).json({
@@ -104,6 +102,7 @@ export const getUseFirstFoods = async (req, res) => {
 
     const foods = await Food.find({
       userId: req.session.userId,
+      registrationStatus: { $ne: "pending" },
       expiryDate: {
         $gte: today,
       },
@@ -135,6 +134,7 @@ export const getExpiredFoods = async (req, res) => {
 
     const foods = await Food.find({
       userId: req.session.userId,
+      registrationStatus: { $ne: "pending" },
       expiryDate: {
         $lt: today,
       },

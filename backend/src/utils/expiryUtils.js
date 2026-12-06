@@ -1,4 +1,7 @@
 export const getExpiryInfo = (expiryDate) => {
+  if (!expiryDate || !Number.isFinite(new Date(expiryDate).getTime())) {
+    return { daysRemaining: null, expiryStatus: "Not specified" };
+  }
   const today = new Date();
   const expiry = new Date(expiryDate);
 

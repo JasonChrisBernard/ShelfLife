@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import useFoodDraft from "../hooks/useFoodDraft.js";
+import FoodDraftSummary from "../components/FoodDraftSummary";
+import FoodDraftEditor from "../components/FoodDraftEditor";
+import { getScannerSwitchDecision } from "../utils/foodDraftWorkflow.js";
+import { buildFoodRegistration } from "../utils/foodRegistration.js";
+import { registerFoodDraft } from "../services/foodRegistrationService.js";
+import { readRegistrationRecovery, saveRegistrationRecovery } from "../utils/registrationRecovery.js";
+import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 import AddFoodScanner from "../components/AddFoodScanner";
@@ -34,6 +42,9 @@ const DETECTION_MAX_AGE = 1500;
 
 function ScanFood() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const recoveryKey = `shelflife:registration:${user?._id || user?.id}`;
+  const [recovery] = useState(() => readRegistrationRecovery(sessionStorage, recoveryKey));
 
 
   // ===================================
@@ -45,6 +56,7 @@ function ScanFood() {
   const streamRef = useRef(null);
   const activeScanRef = useRef(null);
   const productAbortRef = useRef(null);
+  const barcodeFreshnessTimerRef = useRef(null);
 
 
   // ===================================
@@ -109,10 +121,21 @@ function ScanFood() {
     useState("");
 
   const [expiryRevision, setExpiryRevision] = useState(0);
-  const [confirmedExpiry, setConfirmedExpiry] = useState(null);
   const [productRevision, setProductRevision] = useState(0);
-  const [confirmedProduct, setConfirmedProduct] = useState(null);
-  const [confirmedBarcodeProduct, setConfirmedBarcodeProduct] = useState(null);
+  const [barcodeLookupBusy, setBarcodeLookupBusy] = useState(false);
+  const [editingFoodDraft, setEditingFoodDraft] = useState(false);
+  const [registering, setRegistering] = useState(false);
+  const [registrationError, setRegistrationError] = useState("");
+  const [pendingRegistration, setPendingRegistration] = useState(Boolean(recovery?.pending));
+  const [savedFood, setSavedFood] = useState(null);
+  const registrationAttemptRef = useRef(recovery ? { key: recovery.key, payload: recovery.payload, editable: !recovery.pending } : null);
+  const registrationBusyRef = useRef(false);
+  const {
+    foodDraft, confirmedProduct, confirmedExpiry, confirmedBarcodeProduct,
+    setConfirmedProduct, setConfirmedExpiry, setConfirmedBarcodeProduct,
+    clearPreview, resetDraft, hasFoodDraft,
+    editFoodDraft, linkBarcode, clearDraftEdits,
+  } = useFoodDraft(recovery?.draft);
 
 
 
@@ -121,15 +144,24 @@ function ScanFood() {
   // BARCODE READINESS
   // ===================================
 
+  const handleBarcodeDetection = useCallback(detection => {
+    clearTimeout(barcodeFreshnessTimerRef.current);
+    const age = Number.isFinite(detection?.capturedAt) ? performance.now() - detection.capturedAt : Infinity;
+    if (age < 0 || age > DETECTION_MAX_AGE) { setLiveBarcodeDetection(null); return; }
+    setLiveBarcodeDetection(detection);
+    barcodeFreshnessTimerRef.current = setTimeout(() => {
+      setLiveBarcodeDetection(current => current === detection ? null : current);
+    }, DETECTION_MAX_AGE - age);
+  }, []);
+  useEffect(() => () => clearTimeout(barcodeFreshnessTimerRef.current), []);
+
   const barcodeReady =
     liveBarcodeDetection?.found === true &&
     liveBarcodeDetection?.verified === true &&
     liveBarcodeDetection?.boxes?.length === 1 &&
     Boolean(liveBarcodeDetection?.frameImage) &&
     Number.isFinite(liveBarcodeDetection?.capturedAt) &&
-    isValidGTIN(liveBarcodeDetection?.barcode) &&
-    performance.now() - liveBarcodeDetection.capturedAt
-      <= DETECTION_MAX_AGE;
+    isValidGTIN(liveBarcodeDetection?.barcode);
 
   const hasProductResult = selectedMode === "product" && Boolean(productResult);
   const hasExpiryResult = selectedMode === "expiry" && Boolean(expiryResult);
@@ -142,6 +174,13 @@ function ScanFood() {
   const greenCapture =
     selectedMode === "barcode" &&
     barcodeReady;
+
+  const activeConfirmation = selectedMode === "product" ? confirmedProduct
+    : selectedMode === "expiry" ? confirmedExpiry : confirmedBarcodeProduct;
+  const hasPendingScan = manualEntryOpen || (!activeConfirmation &&
+    Boolean(capturedImage || hasBarcode || hasRecognitionResult));
+  const registrationLocked = registering || pendingRegistration;
+  const canContinueDraft = !analyzing && !barcodeLookupBusy && !editingFoodDraft && !registrationLocked;
 
 
   // ===================================
@@ -263,10 +302,8 @@ function ScanFood() {
   // ===================================
 
   const clearScan = () => {
-    setConfirmedBarcodeProduct(null);
     productAbortRef.current?.abort();
-    setConfirmedProduct(null);
-    setConfirmedExpiry(null);
+    clearPreview();
     setCapturedImage(null);
     setScanImage(null);
 
@@ -293,7 +330,7 @@ function ScanFood() {
   // ===================================
 
   const handleRetake = () => {
-    if (activeScanRef.current) return;
+    if (activeScanRef.current || !canContinueDraft) return;
 
     clearScan();
   };
@@ -304,7 +341,8 @@ function ScanFood() {
   // ===================================
 
   const switchCamera = () => {
-    if (activeScanRef.current) return;
+    if (activeScanRef.current || !canContinueDraft) return;
+    if (hasPendingScan && !window.confirm("Switching cameras will discard the current unconfirmed scan. Continue?")) return;
 
     clearScan();
 
@@ -323,8 +361,14 @@ function ScanFood() {
   // ===================================
 
   const handleModeChange = (mode) => {
-    if (activeScanRef.current) return;
-    if (mode === selectedMode) return;
+    const decision = getScannerSwitchDecision(mode, {
+      selectedMode, busy: Boolean(activeScanRef.current) || !canContinueDraft, hasPendingScan,
+    });
+    if (decision === "blocked") return;
+    if (decision === "confirm" && !window.confirm(
+      "This scan has not been confirmed. Switching scanners will discard the current unconfirmed result, " +
+      "but your previously confirmed food details will be preserved. Continue?"
+    )) return;
 
     clearScan();
 
@@ -336,7 +380,77 @@ function ScanFood() {
   // CLOSE SCANNER
   // ===================================
 
+  const handleStartNewFood = () => {
+    if (activeScanRef.current || !canContinueDraft) return;
+    if ((hasFoodDraft || hasPendingScan) && !window.confirm("Discard the current food registration and start a new food?")) return;
+    clearScan();
+    resetDraft();
+    setSavedFood(null);
+    setRegistrationError("");
+    registrationAttemptRef.current = null;
+    saveRegistrationRecovery(sessionStorage, recoveryKey, null);
+    setSelectedMode("product");
+  };
+
+  const handleEditFoodDraft = () => {
+    if (activeScanRef.current || !canContinueDraft) return;
+    if (hasPendingScan && !window.confirm(
+      "Your current scan is not confirmed. Opening the food editor will discard that preview, " +
+      "but your previously confirmed details will remain. Continue?"
+    )) return;
+    clearScan();
+    setEditingFoodDraft(true);
+  };
+
+  const handleSaveFoodDraft = patch => {
+    editFoodDraft(patch);
+    setEditingFoodDraft(false);
+  };
+
+  const handleRestoreScannerDetails = () => {
+    clearDraftEdits();
+    setEditingFoodDraft(false);
+  };
+
+  const handleUnknownBarcode = ({ barcode, quantity }) => {
+    if (activeScanRef.current || !canContinueDraft) return;
+    if (!window.confirm(`Confirm that barcode ${barcode} belongs to the same food you are registering. Continue to the Product Scanner?`)) return;
+    linkBarcode(barcode, quantity);
+    clearScan();
+    setSelectedMode("product");
+  };
+
+  const handleRegisterFood = async () => {
+    if (registrationBusyRef.current || analyzing || barcodeLookupBusy || editingFoodDraft || hasPendingScan) return;
+    try {
+      if (!registrationAttemptRef.current || registrationAttemptRef.current.editable) {
+        registrationAttemptRef.current = { key: registrationAttemptRef.current?.key || crypto.randomUUID(), payload: buildFoodRegistration(foodDraft) };
+        saveRegistrationRecovery(sessionStorage, recoveryKey, { key: registrationAttemptRef.current.key, draft: foodDraft });
+      }
+      registrationBusyRef.current = true;
+      setRegistering(true); setPendingRegistration(true); setRegistrationError("");
+      clearScan();
+      const { key, payload } = registrationAttemptRef.current;
+      const food = await registerFoodDraft(payload, key);
+      setSavedFood(food);
+      resetDraft(); clearScan(); setSelectedMode("product");
+      registrationAttemptRef.current = null; setPendingRegistration(false);
+      saveRegistrationRecovery(sessionStorage, recoveryKey, null);
+    } catch (error) {
+      setRegistrationError(error.message);
+      if (error.definitive && registrationAttemptRef.current) {
+        // Validation/auth rejection made no writes. Keep recovery and its key, but allow corrections.
+        registrationAttemptRef.current.editable = true;
+        setPendingRegistration(false);
+        saveRegistrationRecovery(sessionStorage, recoveryKey, { key: registrationAttemptRef.current.key, draft: foodDraft, pending: false });
+      } else if (!registrationAttemptRef.current) {
+        setPendingRegistration(false);
+      }
+    } finally { registrationBusyRef.current = false; setRegistering(false); }
+  };
+
   const handleClose = () => {
+    if (barcodeLookupBusy || registrationLocked) return;
     productAbortRef.current?.abort();
     activeScanRef.current?.controller?.abort();
 
@@ -513,6 +627,7 @@ function ScanFood() {
   };
 
   const capturePhoto = () => {
+    if (registrationLocked) return;
     if (selectedMode === "expiry") { captureSmartExpiry(); return; }
     if (selectedMode === "barcode") {
       captureBarcode(false);
@@ -968,6 +1083,7 @@ function ScanFood() {
         <button
           className="scan-close-button"
           onClick={handleClose}
+          disabled={barcodeLookupBusy || registrationLocked}
           type="button"
           aria-label="Close scanner"
         >
@@ -1022,10 +1138,10 @@ function ScanFood() {
             !capturedImage &&
             !hasBarcode &&
             !analyzing &&
-            !manualEntryOpen
+            !manualEntryOpen && !registrationLocked
           }
           mirrored={cameraFacing === "user"}
-          onDetectionChange={setLiveBarcodeDetection}
+          onDetectionChange={handleBarcodeDetection}
         />
 
         {/* CAPTURED PHOTO */}
@@ -1066,6 +1182,7 @@ function ScanFood() {
             <button
               className="switch-camera-button"
               onClick={switchCamera}
+              disabled={!canContinueDraft}
               type="button"
               aria-label="Switch camera"
             >
@@ -1161,6 +1278,7 @@ function ScanFood() {
               result={productResult}
               busy={analyzing}
               confirmedResult={confirmedProduct}
+              initialQuantity={foodDraft.quantity}
               onConfirm={setConfirmedProduct}
               onInvalidate={() => setConfirmedProduct(null)}
               onReadAI={handleUsePhoto}
@@ -1199,6 +1317,7 @@ function ScanFood() {
             <AddFoodScanner
               selectedMode={selectedMode}
               onSelectMode={handleModeChange}
+              disabled={!canContinueDraft}
             />
 
 
@@ -1212,6 +1331,7 @@ function ScanFood() {
                 Boolean(cameraError) ||
                 analyzing ||
                 manualEntryOpen ||
+                registrationLocked ||
                 (
                   selectedMode === "barcode" &&
                   !barcodeReady
@@ -1255,7 +1375,7 @@ function ScanFood() {
 
             {selectedMode === "expiry" && !analyzing && (
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, margin: 16 }}>
-                <button type="button" onClick={() => {
+                <button type="button" disabled={!canContinueDraft} onClick={() => {
                   setConfirmedExpiry(null);
                   setExpiryResult({ found: false, status: "review", source: "manual" });
                   setExpiryRevision(n => n + 1);
@@ -1272,6 +1392,7 @@ function ScanFood() {
                   Boolean(cameraError) ||
                   analyzing ||
                   manualEntryOpen
+                  || registrationLocked
                 }
                 onClick={() => captureBarcode(true)}
                 style={{
@@ -1292,6 +1413,7 @@ function ScanFood() {
         {selectedMode === "product" && !hasProductResult && !analyzing && (
           <button
             type="button"
+            disabled={!canContinueDraft}
             style={{ ...actionButtonStyle, margin: "10px" }}
             onClick={() => {
               if (activeScanRef.current) return;
@@ -1363,7 +1485,10 @@ function ScanFood() {
                 `${barcodeResult.source}-${barcodeResult.barcode}-${barcodeRevision}`
               }
               barcodeResult={barcodeResult}
+              initialQuantity={foodDraft.quantity}
               onScanAgain={handleRetake}
+              onBusyChange={setBarcodeLookupBusy}
+              onUseProductScanner={handleUnknownBarcode}
               onConfirm={setConfirmedBarcodeProduct}
               confirmedProduct={confirmedBarcodeProduct}
               onInvalidate={() => setConfirmedBarcodeProduct(null)}
@@ -1383,6 +1508,7 @@ function ScanFood() {
 
             <button
               type="button"
+              disabled={!canContinueDraft}
               onClick={() => {
                 setManualEntryOpen(true);
                 setManualError("");
@@ -1486,6 +1612,35 @@ function ScanFood() {
           )}
 
 
+        {(hasFoodDraft || hasPendingScan) && (
+          <FoodDraftSummary
+            draft={foodDraft}
+            selectedMode={selectedMode}
+            onSelectMode={handleModeChange}
+            onNewFood={handleStartNewFood}
+            onEditDraft={handleEditFoodDraft}
+            canContinue={canContinueDraft}
+            hasPendingScan={hasPendingScan}
+            onRegister={handleRegisterFood}
+            registering={registering}
+            registrationError={registrationError}
+            retryRegistration={pendingRegistration}
+          />
+        )}
+
+        {savedFood && <section className="food-draft" aria-label="Registration success">
+          <h2>Food added to your pantry</h2>
+          <p role="status">{savedFood.name} was saved successfully. Quantity: {savedFood.quantity}.</p>
+          <button type="button" className="food-draft__next" onClick={() => navigate("/")}>View Pantry</button>
+          <button type="button" className="food-draft__reset" onClick={handleStartNewFood}>Start New Food</button>
+        </section>}
+        {!hasFoodDraft && !hasPendingScan && !savedFood && (
+          <button type="button" style={{ ...actionButtonStyle, margin: "12px" }}
+            disabled={!canContinueDraft} onClick={handleEditFoodDraft}>
+            Enter Food Details Manually
+          </button>
+        )}
+
         {/* PRIVACY INFORMATION */}
 
         {selectedMode === "barcode" &&
@@ -1505,6 +1660,10 @@ function ScanFood() {
 
       </div>
 
+      {editingFoodDraft && (
+        <FoodDraftEditor draft={foodDraft} onSave={handleSaveFoodDraft}
+          onCancel={() => setEditingFoodDraft(false)} onRestore={handleRestoreScannerDetails} />
+      )}
     </main>
   );
 }

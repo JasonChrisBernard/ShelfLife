@@ -1,0 +1,463 @@
+{
+  "executionDate": "2026-12-06",
+  "browserStartUTC": "2026-12-06T17:36:52.799Z",
+  "browserDurationMs": 51270.372,
+  "counts": {
+    "phase": {
+      "PASS": 61,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "PENDING": 0
+    },
+    "fullSuite": {
+      "PASS": 395,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "PENDING": 0
+    }
+  },
+  "inputs": [
+    {
+      "path": ".qa-results/frontend.tap",
+      "sha256": "d09a5ff8fef6629fb3267cc5c8bcaa46f9b07463e2316095fa42a9f5de7bed4e"
+    },
+    {
+      "path": ".qa-results/backend.tap",
+      "sha256": "ef0f54121082f8810feba3eb39d192e7b5fa0a1c707b98c3662ef0846e294f9b"
+    },
+    {
+      "path": "frontend/test-results/phase-g.json",
+      "sha256": "fedb14146cc620a1d29a23addf2750688caf47c9e55a7c096d314cde2332e1e8"
+    }
+  ],
+  "tests": [
+    {
+      "suite": "Frontend Node",
+      "title": "G18/G19 final payload requires identity storage quantity and resolved conflicts",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 142"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G27 empty package size optional dates brand and category remain empty",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 143"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G28 weight and unit survive shared preview clearing",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 144"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G29 mg measurement is accepted without conversion",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 145"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G29 g measurement is accepted without conversion",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 146"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G29 kg measurement is accepted without conversion",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 147"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G29 ml measurement is accepted without conversion",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 148"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G29 L measurement is accepted without conversion",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 149"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G29 pieces measurement is accepted without conversion",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 150"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G29 missing incompatible and invalid measurement combinations rejected",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 151"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G30 original source remains beside manual overrides in submitted provenance",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 152"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G23 retry service sends the supplied idempotency key and credentials",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 153"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G26 timeout and invalid acknowledgement do not report success",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 154"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G26 validation rejection allows correcting the draft",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 155"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G23 recovery preserves complete draft and request ID without leaking into another account",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 156"
+    },
+    {
+      "suite": "Frontend Node",
+      "title": "G26 malformed recovery data does not crash the scanner",
+      "status": "PASS",
+      "evidence": ".qa-results/frontend.tap: test 157"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G20/G21/G22 final API registration persists pantry and reusable catalogue relationship",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 61"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G19 backend rejects invalid final details before any writes",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 62"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G23 concurrent duplicate requests and response-loss retry create one batch",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 63"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G23 separate batches reuse catalogue without combining dates or quantities",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 64"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G24/G30 full persistence retains manual corrections and original recognition evidence",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 65"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G25 registration requires auth and isolates ownership and inventory updates",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 66"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G26 standalone failure after catalogue write recovers with same key",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 67"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G26 standalone failure after pantry write stays hidden until retry completes",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 68"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G23 completed receipt never recreates a deleted or consumed batch",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 69"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G27/G28/G29 empty optional fields and all supported units persist without inference",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 70"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G29 API rejects missing and incompatible measurement pairs",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 71"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G21/G31 unbarcoded manual products reuse catalogue without fabricated GTIN",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 72"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G33/G34 CONSUMED retains complete snapshot after all food is used",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 73"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G33/G34 WASTED retains complete snapshot after all food is used",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 74"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G21 legacy catalogue index migration preserves barcode uniqueness and supports multiple foods without barcodes",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 75"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G26 replica-set transaction rolls back catalogue and pantry then retry succeeds",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 76"
+    },
+    {
+      "suite": "Backend Node/MongoDB",
+      "title": "G23 transaction concurrency and late retries remain idempotent",
+      "status": "PASS",
+      "evidence": ".qa-results/backend.tap: test 77"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G18.1 final review shows edits quantity storage package size and sources",
+      "status": "PASS",
+      "evidence": "registration.spec.js:72",
+      "durationMs": 832,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G19.1 invalid final draft is blocked until storage is chosen",
+      "status": "PASS",
+      "evidence": "registration.spec.js:77",
+      "durationMs": 778,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G19.2 conflicting scanner values cannot be submitted",
+      "status": "PASS",
+      "evidence": "registration.spec.js:81",
+      "durationMs": 1046,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G20.1 final confirmation creates real MongoDB inventory",
+      "status": "PASS",
+      "evidence": "registration.spec.js:85",
+      "durationMs": 693,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G21.1 existing barcode catalogue reused across separate registrations",
+      "status": "PASS",
+      "evidence": "registration.spec.js:89",
+      "durationMs": 1458,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G22.1 pantry snapshot and catalogue fields remain separate",
+      "status": "PASS",
+      "evidence": "registration.spec.js:95",
+      "durationMs": 1074,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G23.1 double click creates one inventory batch",
+      "status": "PASS",
+      "evidence": "registration.spec.js:100",
+      "durationMs": 680,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G23.2 retry after lost successful response reuses key and record",
+      "status": "PASS",
+      "evidence": "registration.spec.js:105",
+      "durationMs": 809,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G24.1 all reviewed values and original scanner evidence survive persistence",
+      "status": "PASS",
+      "evidence": "registration.spec.js:116",
+      "durationMs": 1526,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G23.3 reload after uncertain response retains original registration key",
+      "status": "PASS",
+      "evidence": "registration.spec.js:125",
+      "durationMs": 941,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G25.1 different authenticated user cannot retrieve or edit saved inventory",
+      "status": "PASS",
+      "evidence": "registration.spec.js:136",
+      "durationMs": 732,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G26.1 draft stays visible during save and resets only after acknowledgement",
+      "status": "PASS",
+      "evidence": "registration.spec.js:142",
+      "durationMs": 741,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G26.2 database interruption preserves draft and retry completes partial registration",
+      "status": "PASS",
+      "evidence": "registration.spec.js:149",
+      "durationMs": 834,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G26.3 rejected registration keeps recovery key through correction and clears it only on success",
+      "status": "PASS",
+      "evidence": "registration.spec.js:156",
+      "durationMs": 1142,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G27.1 empty optional package size does not block registration",
+      "status": "PASS",
+      "evidence": "registration.spec.js:170",
+      "durationMs": 688,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G27.2 edited package size is persisted and displayed in pantry",
+      "status": "PASS",
+      "evidence": "registration.spec.js:171",
+      "durationMs": 809,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G28.1 optional weight remains through switching and MongoDB registration",
+      "status": "PASS",
+      "evidence": "registration.spec.js:175",
+      "durationMs": 830,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G28.2 invalid measurement cannot be saved to draft",
+      "status": "PASS",
+      "evidence": "registration.spec.js:179",
+      "durationMs": 679,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G29.1 measurement without a unit is rejected",
+      "status": "PASS",
+      "evidence": "registration.spec.js:184",
+      "durationMs": 694,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G29.2 units are displayed with their amount in pantry",
+      "status": "PASS",
+      "evidence": "registration.spec.js:188",
+      "durationMs": 789,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G30.1 barcode leading zeros and original source survive catalogue reuse",
+      "status": "PASS",
+      "evidence": "registration.spec.js:192",
+      "durationMs": 1457,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G31.1 unknown barcode manual details are saved only on final confirmation",
+      "status": "PASS",
+      "evidence": "registration.spec.js:197",
+      "durationMs": 1076,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G32.1 successive Samaposha and Ginger registrations remain independent",
+      "status": "PASS",
+      "evidence": "registration.spec.js:205",
+      "durationMs": 1494,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G33.1 registered food works with existing consumed history",
+      "status": "PASS",
+      "evidence": "registration.spec.js:212",
+      "durationMs": 859,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G34.1 registered food works with existing wasted history",
+      "status": "PASS",
+      "evidence": "registration.spec.js:212",
+      "durationMs": 915,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G35.1 product-first full scanner flow reaches MongoDB",
+      "status": "PASS",
+      "evidence": "registration.spec.js:223",
+      "durationMs": 1424,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G35.2 expiry-first full scanner flow reaches MongoDB",
+      "status": "PASS",
+      "evidence": "registration.spec.js:223",
+      "durationMs": 1470,
+      "file": "registration.spec.js"
+    },
+    {
+      "suite": "Playwright/Chromium",
+      "title": "G35.3 barcode-first full scanner flow reaches MongoDB",
+      "status": "PASS",
+      "evidence": "registration.spec.js:223",
+      "durationMs": 1477,
+      "file": "registration.spec.js"
+    }
+  ],
+  "regressionCounts": {
+    "PASS": 334,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "PENDING": 0
+  }
+}

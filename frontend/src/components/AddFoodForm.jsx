@@ -7,6 +7,7 @@ function AddFoodForm({ onAddFood }) {
     category: "",
     storageLocation: "",
     purchaseDate: "",
+    manufacturingDate: "",
     expiryDate: "",
   });
 
@@ -31,6 +32,7 @@ function AddFoodForm({ onAddFood }) {
       category: "",
       storageLocation: "",
       purchaseDate: "",
+      manufacturingDate: "",
       expiryDate: "",
     });
   };
@@ -80,12 +82,14 @@ function AddFoodForm({ onAddFood }) {
         required
       />
 
+      <label>Manufacturing date (optional)<input name="manufacturingDate" type="date"
+        value={formData.manufacturingDate} onChange={handleChange} /></label>
       <input
+        aria-label="Expiry date (optional)"
         name="expiryDate"
         type="date"
         value={formData.expiryDate}
         onChange={handleChange}
-        required
       />
 
       <button type="submit">Add Food</button>
