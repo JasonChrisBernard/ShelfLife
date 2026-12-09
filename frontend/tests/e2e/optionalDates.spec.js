@@ -48,7 +48,7 @@ test("G14 undated pantry record renders edits and clears dates without crashing"
 });
 test("G11 mobile shared editor remains usable without horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/scan");
+  await page.goto("/scan?manualScan=1");
   await page.getByRole("button", { name: "Enter Food Details Manually" }).click();
   const dialog = page.getByRole("dialog", { name: "Edit Food Details" });
   await expect(dialog).toBeVisible();

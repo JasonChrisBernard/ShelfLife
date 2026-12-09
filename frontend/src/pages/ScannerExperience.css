@@ -1,0 +1,51 @@
+/* Scoped customer layout; diagnostic fixtures retain the original presentation. */
+.scan-page.scanner-experience { width:100%; min-width:0; min-height:100dvh; padding-bottom:env(safe-area-inset-bottom); }
+.scanner-experience *, .scanner-experience *::before, .scanner-experience *::after { box-sizing:border-box; }
+.scanner-experience button { min-height:44px; cursor:pointer; }
+.scanner-experience button:disabled { cursor:default; opacity:.5; }
+.scanner-experience :is(button,input,select,summary):focus-visible { outline:3px solid #a5efbf; outline-offset:3px; }
+.scanner-experience .scan-topbar { min-height:56px; padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left)); }
+.scanner-experience .scan-close-button { width:44px; height:44px; }
+.scanner-toolbar { width:min(100%,760px); margin:auto; padding:8px 12px; }
+.scanner-experience .scanner-mode-list { margin:0 auto 8px; max-width:none; gap:8px; }
+.scanner-experience .scanner-mode-card { padding:6px; border-radius:10px; min-width:0; }
+.scanner-experience .scanner-mode-icon { font-size:18px; margin:0; }
+.scanner-experience .scanner-mode-card h3 { margin:0; }
+.scanner-auto-switch { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; background:#1b2922; color:#ebf6ef; border:1px solid #496654; border-radius:10px; padding:8px 12px; }
+.scanner-auto-switch strong { margin-left:6px; color:#aff2c7; }
+.scanner-switch-track { width:38px; height:22px; border-radius:20px; background:#55605a; padding:3px; }
+.scanner-switch-track::after { content:""; display:block; width:16px; height:16px; background:white; border-radius:50%; }
+.scanner-auto-switch[aria-checked="true"] .scanner-switch-track { background:#278c50; }
+.scanner-auto-switch[aria-checked="true"] .scanner-switch-track::after { transform:translateX(16px); }
+.scanner-experience .scanner-camera { flex:none; width:100%; min-height:180px; height:clamp(180px,40dvh,440px); }
+.scanner-experience .scanner-frame { width:min(70%,300px); height:70%; }
+.scanner-experience .scanner-mode-title { display:none; }
+.scanner-guidance-area { padding:8px 16px; text-align:center; min-height:60px; color:#e3efe6; }
+.scanner-guidance-area p { margin:4px 0; font-size:14px; }
+.scanner-feedback progress { display:block; width:min(220px,100%); height:5px; margin:10px auto 2px; accent-color:#a2edbb; }
+.scanner-experience .scanner-bottom-panel { padding:8px 12px 20px; gap:4px; }
+.scanner-experience .capture-button { flex-shrink:0; width:64px; height:64px; min-height:64px; }
+.scanner-experience :is(.product-review,.expiry-review,.catalogue-card,.food-draft,.food-draft-editor) { max-width:100%; min-width:0; overflow-wrap:anywhere; }
+.scanner-experience :is(input,select) { min-width:0; max-width:100%; min-height:44px; }
+.scanner-experience .scanner-analyzing { z-index:5; }
+.scanner-capture-feedback { animation:scanner-capture-settle .35s ease-out; }
+@keyframes scanner-capture-settle { from { opacity:.75; } to { opacity:1; } }
+@media(max-width:450px) {
+ .scanner-experience :is(.product-review,.expiry-review,.catalogue-card,.food-draft,.food-draft-editor) { padding:16px; }
+ .scanner-experience .product-review__fields { grid-template-columns:1fr; }
+ .scanner-experience :is(.product-review__actions,.expiry-review__actions,.catalogue-card__actions) { flex-wrap:wrap; }
+ .scanner-experience .scanner-help-text { overflow-wrap:anywhere; }
+}
+@media(orientation:landscape) and (max-height:500px) { .scanner-experience .scanner-camera { height:55dvh; } }
+@media(prefers-reduced-motion:reduce) {
+ .scanner-experience *, .scanner-experience *::before, .scanner-experience *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+
+/* The scanner has its own close/navigation controls; remove the duplicate site header. */
+#root:has(.scanner-experience) > .navbar { display:none; }
+.scanner-experience :is(h1,h2,h3) { color:#f0f6f2; }
+.scanner-experience .scanner-mode-card.active h3 { color:#111; }
+.scanner-experience .scan-topbar { height:56px; }
+
+.scanner-upload { display:grid; gap:6px; width:min(100%,26rem); padding:8px; color:#e3efe6; }
+.scanner-upload input { width:100%; padding:6px; }

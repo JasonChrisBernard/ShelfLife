@@ -1,16 +1,17 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { cleanCatalogueBarcode, lookupCatalogueProduct } from "../services/productCatalogueService.js";
+import { friendlyScanError } from "../utils/camera/scannerExperience.js";
 import "./CatalogueBarcodeConfirmation.css";
 
 const emptyDetails = () => ({ productName: "", brand: "", category: "", packageSize: "" });
-export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgain, onConfirm, onInvalidate, onReadAI, confirmedProduct, initialQuantity = 1, onBusyChange, onUseProductScanner }) {
+export default function CatalogueBarcodeConfirmation({ streamlined = false, barcodeResult, onScanAgain, onConfirm, onInvalidate, onReadAI, confirmedProduct, initialQuantity = 1, onBusyChange, onUseProductScanner }) {
   const [barcode, setBarcode] = useState(barcodeResult.barcode || "");
-  const [product, setProduct] = useState(null);
-  const [status, setStatus] = useState("idle");
+  const [product, setProduct] = useState(barcodeResult.lookup?.product || null);
+  const [status, setStatus] = useState(barcodeResult.lookup ? (barcodeResult.lookup.product ? "found" : barcodeResult.lookup.status) : "idle");
   const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
-  const [warnings, setWarnings] = useState([]);
-  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState(barcodeResult.lookup?.error || "");
+  const [warnings, setWarnings] = useState(barcodeResult.lookup?.warnings || []);
+  const [editing, setEditing] = useState(Boolean(barcodeResult.lookup && !barcodeResult.lookup.product));
   const [draft, setDraft] = useState(emptyDetails);
   const [independent, setIndependent] = useState(false);
   const [checked, setChecked] = useState(false);
@@ -21,6 +22,17 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
     (/^\d+$/.test(quantity) && Number.isSafeInteger(quantityValue) && quantityValue >= 1);
   const quantityDisabled = Boolean(busy) || (Boolean(confirmedProduct) && !editing);
   const requestRef = useRef(null);
+
+  useEffect(() => {
+    const pause = () => {
+      if (!document.hidden || !requestRef.current) return;
+      requestRef.current.abort(); requestRef.current = null;
+      setBusy(""); onBusyChange?.(false);
+      setStatus("unavailable"); setError("Lookup paused. Retry when you are ready.");
+    };
+    document.addEventListener("visibilitychange", pause);
+    return () => document.removeEventListener("visibilitychange", pause);
+  }, [onBusyChange]);
 
   useEffect(() => () => {
     if (requestRef.current) {
@@ -39,8 +51,8 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
     try { cleanCatalogueBarcode(barcode); }
     catch (failure) { setError(failure.message); return; }
     invalidate();
-    // Personal corrections can be prefilled. External suggestions are not copied into the private database.
-    setDraft(product?.source === "MongoDB catalogue" ? {
+    // Keep known values in the customer editor; final registration retains the original source.
+    setDraft((streamlined ? Boolean(product) : product?.source === "MongoDB catalogue") ? {
       productName: product.productName, brand: product.brand, category: product.category, packageSize: product.packageSize,
     } : emptyDetails());
     setIndependent(false); setEditing(true); setError("");
@@ -63,7 +75,7 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
       setIndependent(false);
     } catch (failure) {
       if (!controller.signal.aborted && requestRef.current === controller) {
-        setError(failure.message);
+        setError(friendlyScanError(failure, "barcode"));
         if (kind === "lookup") { setStatus("unavailable"); setEditing(true); }
       }
     } finally {
@@ -83,7 +95,7 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
     if (!independent || !draft.productName.trim()) return;
     try {
       cleanCatalogueBarcode(barcode);
-      setProduct({ ...draft, productName: draft.productName.trim(), foodType: "packaged", source: "Manual Entry" });
+      setProduct({ ...draft, productName: draft.productName.trim(), foodType: "packaged", source: streamlined ? product?.source || "Manual Entry" : "Manual Entry" });
       setStatus("found"); setEditing(false); setChecked(false); setError("");
     } catch (failure) { setError(failure.message); }
   };
@@ -128,7 +140,7 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
     <form className="catalogue-card__lookup" onSubmit={lookup}>
       <label>Barcode number<input type="text" inputMode="numeric" maxLength={14} required value={barcode} disabled={Boolean(busy)}
         onChange={event => { setBarcode(event.target.value.replace(/\D/g, "")); setQuantity(String(initialQuantity)); setProduct(null); setStatus("idle"); setEditing(false); setDraft(emptyDetails()); setIndependent(false); setError(""); setWarnings([]); invalidate(); }} /></label>
-      <button type="submit" disabled={Boolean(busy)}>{busy === "lookup" ? "Looking up…" : "Confirm & Find Product"}</button>
+      <button type="submit" disabled={Boolean(busy)}>{busy === "lookup" ? "Looking up…" : (streamlined ? "Retry Lookup" : "Confirm & Find Product")}</button>
     </form>
     <div aria-live="polite">
       {error && <p className="catalogue-card__error" role="alert">{error}</p>}
@@ -154,7 +166,7 @@ export default function CatalogueBarcodeConfirmation({ barcodeResult, onScanAgai
         disabled={Boolean(busy) || !quantityValid}>Scan Product with Gemini</button>
     </div>}
     {editing && <form className="catalogue-card__editor" onSubmit={save}>
-      <h3>{product?.source === "MongoDB catalogue" ? "Correct Product Details" : "Register Your Product"}</h3>
+      <h3>{(streamlined ? Boolean(product) : product?.source === "MongoDB catalogue") ? "Correct Product Details" : "Register Your Product"}</h3>
       <p>Enter the details printed on your packaging. Confirm &amp; Add Food saves them to your account after final review.</p>
       <fieldset disabled={Boolean(busy)}>
         <legend className="catalogue-card__sr-only">Product details</legend>

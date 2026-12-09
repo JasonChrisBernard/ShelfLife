@@ -1,0 +1,2942 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Colombo",
+  "branch": "dev",
+  "metrics": {
+    "frontend": {
+      "passed": 270,
+      "failed": 0,
+      "skipped": 0
+    },
+    "backend": {
+      "passed": 101,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "passed": 127,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0
+    }
+  },
+  "totalPassed": 498,
+  "newPassed": 36,
+  "failed": 0,
+  "blocked": 0,
+  "pending": 0,
+  "baseline": 462,
+  "tests": [
+    {
+      "title": "H15.1 missing and invalid preferences default ON",
+      "status": "PASS",
+      "id": "HX-N01",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H15.2 explicit OFF round trips through storage",
+      "status": "PASS",
+      "id": "HX-N02",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H15.3 denied storage access and writes are safe",
+      "status": "PASS",
+      "id": "HX-N03",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H17 positioning instruction for product makes no recognition claim",
+      "status": "PASS",
+      "id": "HX-N04",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H17 positioning instruction for expiry makes no recognition claim",
+      "status": "PASS",
+      "id": "HX-N05",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H17 positioning instruction for barcode makes no recognition claim",
+      "status": "PASS",
+      "id": "HX-N06",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H17 CAMERA_INITIALIZING  has actionable guidance",
+      "status": "PASS",
+      "id": "HX-N07",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H17 LOW_QUALITY More light needed has actionable guidance",
+      "status": "PASS",
+      "id": "HX-N08",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H17 LOW_QUALITY Too much glare has actionable guidance",
+      "status": "PASS",
+      "id": "HX-N09",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H17 LOW_QUALITY Allow the camera to focus has actionable guidance",
+      "status": "PASS",
+      "id": "HX-N10",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H17 STABILIZING  has actionable guidance",
+      "status": "PASS",
+      "id": "HX-N11",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H17 READY  has actionable guidance",
+      "status": "PASS",
+      "id": "HX-N12",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H17 ERROR provider secret stack has actionable guidance",
+      "status": "PASS",
+      "id": "HX-N13",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H20 network and timeout errors offer recovery without backend details",
+      "status": "PASS",
+      "id": "HX-N14",
+      "file": "frontend/tests/scannerExperience.test.mjs"
+    },
+    {
+      "title": "H14 H16 manual expiry immediately analyzes one photo with Auto Scan OFF",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 59,
+      "status": "PASS",
+      "durationMs": 864,
+      "output": [],
+      "id": "HX-B01"
+    },
+    {
+      "title": "H14 H16 manual barcode Enter validates then looks up once preserving leading zeros",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 67,
+      "status": "PASS",
+      "durationMs": 871,
+      "output": [],
+      "id": "HX-B02"
+    },
+    {
+      "title": "H15 preference survives modes new food and reload; keyboard toggle and focus visible",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 76,
+      "status": "PASS",
+      "durationMs": 1035,
+      "output": [],
+      "id": "HX-B03"
+    },
+    {
+      "title": "H15 OFF prevents queued capture; ON resumes and review toggles never rearm",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 86,
+      "status": "PASS",
+      "durationMs": 5825,
+      "output": [],
+      "id": "HX-B04"
+    },
+    {
+      "title": "H16 OFF intentionally accepts live barcode without a photograph",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 94,
+      "status": "PASS",
+      "durationMs": 1023,
+      "output": [],
+      "id": "HX-B05"
+    },
+    {
+      "title": "H18 analysis is indeterminate; toggle locked; captured photo retained; retry uses same photo once",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 101,
+      "status": "PASS",
+      "durationMs": 976,
+      "output": [],
+      "id": "HX-B06"
+    },
+    {
+      "title": "H20 failed recognition never loops and hides raw provider errors",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 113,
+      "status": "PASS",
+      "durationMs": 2920,
+      "output": [],
+      "id": "HX-B07"
+    },
+    {
+      "title": "H20 catalogue editing retains known details and quantity",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 119,
+      "status": "PASS",
+      "durationMs": 1665,
+      "output": [],
+      "id": "HX-B08"
+    },
+    {
+      "title": "H UI 320x568 responsive camera controls and review",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 126,
+      "status": "PASS",
+      "durationMs": 809,
+      "output": [],
+      "id": "HX-B09"
+    },
+    {
+      "title": "H UI 375x667 responsive camera controls and review",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 126,
+      "status": "PASS",
+      "durationMs": 773,
+      "output": [],
+      "id": "HX-B10"
+    },
+    {
+      "title": "H UI 390x844 responsive camera controls and review",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 126,
+      "status": "PASS",
+      "durationMs": 751,
+      "output": [],
+      "id": "HX-B11"
+    },
+    {
+      "title": "H UI 430x932 responsive camera controls and review",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 126,
+      "status": "PASS",
+      "durationMs": 831,
+      "output": [],
+      "id": "HX-B12"
+    },
+    {
+      "title": "H UI 844x390 responsive camera controls and review",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 126,
+      "status": "PASS",
+      "durationMs": 873,
+      "output": [],
+      "id": "HX-B13"
+    },
+    {
+      "title": "H UI 1280x900 responsive camera controls and review",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 126,
+      "status": "PASS",
+      "durationMs": 830,
+      "output": [],
+      "id": "HX-B14"
+    },
+    {
+      "title": "H18 reduced motion removes capture and spinner animations",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 139,
+      "status": "PASS",
+      "durationMs": 778,
+      "output": [],
+      "id": "HX-B15"
+    },
+    {
+      "title": "H17 H18 actual stability progress resets on poor lighting without flicker",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 143,
+      "status": "PASS",
+      "durationMs": 1433,
+      "output": [],
+      "id": "HX-B16"
+    },
+    {
+      "title": "H16 camera denial retains manual registration fallback",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 150,
+      "status": "PASS",
+      "durationMs": 934,
+      "output": [],
+      "id": "HX-B17"
+    },
+    {
+      "title": "H14 barcode AI fallback immediately analyzes then looks up without Use Photo",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 156,
+      "status": "PASS",
+      "durationMs": 721,
+      "output": [],
+      "id": "HX-B18"
+    },
+    {
+      "title": "H15 unavailable localStorage still permits session OFF and manual analysis",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 165,
+      "status": "PASS",
+      "durationMs": 939,
+      "output": [],
+      "id": "HX-B19"
+    },
+    {
+      "title": "H15 invalid stored preference defaults ON in the actual application",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 170,
+      "status": "PASS",
+      "durationMs": 670,
+      "output": [],
+      "id": "HX-B20"
+    },
+    {
+      "title": "H19 draft editing pauses evaluation and saves without new recognition",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 173,
+      "status": "PASS",
+      "durationMs": 2312,
+      "output": [],
+      "id": "HX-B21"
+    },
+    {
+      "title": "H18 camera initialization announces Starting camera before capture becomes available",
+      "file": "frontend/scannerExperience.spec.js",
+      "line": 181,
+      "status": "PASS",
+      "durationMs": 2520,
+      "output": [],
+      "id": "HX-B22"
+    }
+  ],
+  "regressions": {
+    "frontend": [
+      {
+        "title": "H1 initialization pause resume and reset",
+        "status": "PASS"
+      },
+      {
+        "title": "H1 profiles configure thresholds and barcode never auto photographs",
+        "status": "PASS"
+      },
+      {
+        "title": "H2 sharp",
+        "status": "PASS"
+      },
+      {
+        "title": "H2 blurred",
+        "status": "PASS"
+      },
+      {
+        "title": "H2 low texture",
+        "status": "PASS"
+      },
+      {
+        "title": "H3 dark",
+        "status": "PASS"
+      },
+      {
+        "title": "H3 overexposed",
+        "status": "PASS"
+      },
+      {
+        "title": "H3 normal",
+        "status": "PASS"
+      },
+      {
+        "title": "H3 glare",
+        "status": "PASS"
+      },
+      {
+        "title": "H3 dark packaging with visible detail",
+        "status": "PASS"
+      },
+      {
+        "title": "H2 invalid data rejected safely",
+        "status": "PASS"
+      },
+      {
+        "title": "H4 stationary noise and moving frames",
+        "status": "PASS"
+      },
+      {
+        "title": "H5 a single sharp frame cannot capture",
+        "status": "PASS"
+      },
+      {
+        "title": "H5 elapsed stability at 100ms intervals",
+        "status": "PASS"
+      },
+      {
+        "title": "H5 elapsed stability at 200ms intervals",
+        "status": "PASS"
+      },
+      {
+        "title": "H5 elapsed stability at 300ms intervals",
+        "status": "PASS"
+      },
+      {
+        "title": "H5 motion resets stability",
+        "status": "PASS"
+      },
+      {
+        "title": "H5 blur resets stability",
+        "status": "PASS"
+      },
+      {
+        "title": "H5 lighting resets stability",
+        "status": "PASS"
+      },
+      {
+        "title": "H5 long gaps and stale timestamps reset history",
+        "status": "PASS"
+      },
+      {
+        "title": "H6 callback gets original image and captures once",
+        "status": "PASS"
+      },
+      {
+        "title": "H6 capture failure enters recoverable ERROR",
+        "status": "PASS"
+      },
+      {
+        "title": "H7 pause cancels pending stale completion",
+        "status": "PASS"
+      },
+      {
+        "title": "H7 reset cancels pending stale completion",
+        "status": "PASS"
+      },
+      {
+        "title": "H7 interrupt cancels pending stale completion",
+        "status": "PASS"
+      },
+      {
+        "title": "H7 dispose cancels pending stale completion",
+        "status": "PASS"
+      },
+      {
+        "title": "H7 cooldown never rearms completed attempt; explicit arm respects cooldown",
+        "status": "PASS"
+      },
+      {
+        "title": "H4 reset requires fresh motion baseline",
+        "status": "PASS"
+      },
+      {
+        "title": "H2 local analysis performance measurement",
+        "status": "PASS"
+      },
+      {
+        "title": "preserves leading zeros and rejects invalid barcode before HTTP",
+        "status": "PASS"
+      },
+      {
+        "title": "lookup includes credentials and sends exact confirmed barcode",
+        "status": "PASS"
+      },
+      {
+        "title": "registration uses PUT with entered details",
+        "status": "PASS"
+      },
+      {
+        "title": "server errors are surfaced rather than shown as unknown products",
+        "status": "PASS"
+      },
+      {
+        "title": "deadline aborts request and includes stalled JSON parsing",
+        "status": "PASS"
+      },
+      {
+        "title": "saving timeout does not incorrectly promise no write happened",
+        "status": "PASS"
+      },
+      {
+        "title": "cancellation prevents requests after unmount",
+        "status": "PASS"
+      },
+      {
+        "title": "wrong barcode in API response is rejected",
+        "status": "PASS"
+      },
+      {
+        "title": "Valid calendar date",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject invalid February date",
+        "status": "PASS"
+      },
+      {
+        "title": "Accept leap year",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject invalid leap year",
+        "status": "PASS"
+      },
+      {
+        "title": "Normalize DD/MM/YYYY",
+        "status": "PASS"
+      },
+      {
+        "title": "Normalize MM/DD/YYYY",
+        "status": "PASS"
+      },
+      {
+        "title": "Normalize dot-separated date",
+        "status": "PASS"
+      },
+      {
+        "title": "Normalize month name",
+        "status": "PASS"
+      },
+      {
+        "title": "Normalize two-digit year",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject ambiguous date",
+        "status": "PASS"
+      },
+      {
+        "title": "Accept explicit DMY format",
+        "status": "PASS"
+      },
+      {
+        "title": "Extract explicitly labelled expiry date",
+        "status": "PASS"
+      },
+      {
+        "title": "Ignore manufacturing date",
+        "status": "PASS"
+      },
+      {
+        "title": "Distinguish manufacturing and expiry",
+        "status": "PASS"
+      },
+      {
+        "title": "Recognize best-before date",
+        "status": "PASS"
+      },
+      {
+        "title": "Recognize use-by date",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject invalid labelled date",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject conflicting expiry dates",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject month-only date",
+        "status": "PASS"
+      },
+      {
+        "title": "Allow already expired dates",
+        "status": "PASS"
+      },
+      {
+        "title": "deadline returns successful result",
+        "status": "PASS"
+      },
+      {
+        "title": "deadline aborts and rejects even when transport ignores abort",
+        "status": "PASS"
+      },
+      {
+        "title": "external cancellation stops operation and pre-aborted calls never start",
+        "status": "PASS"
+      },
+      {
+        "title": "labelled pair",
+        "status": "PASS"
+      },
+      {
+        "title": "reversed lines",
+        "status": "PASS"
+      },
+      {
+        "title": "unlabelled pair",
+        "status": "PASS"
+      },
+      {
+        "title": "same year",
+        "status": "PASS"
+      },
+      {
+        "title": "same month",
+        "status": "PASS"
+      },
+      {
+        "title": "expiry only",
+        "status": "PASS"
+      },
+      {
+        "title": "manufacturing only",
+        "status": "PASS"
+      },
+      {
+        "title": "invalid calendar",
+        "status": "PASS"
+      },
+      {
+        "title": "expired date",
+        "status": "PASS"
+      },
+      {
+        "title": "compact format",
+        "status": "PASS"
+      },
+      {
+        "title": "ambiguous pair",
+        "status": "PASS"
+      },
+      {
+        "title": "best before",
+        "status": "PASS"
+      },
+      {
+        "title": "best if used by",
+        "status": "PASS"
+      },
+      {
+        "title": "empty evidence",
+        "status": "PASS"
+      },
+      {
+        "title": "alternative interpretations are preserved",
+        "status": "PASS"
+      },
+      {
+        "title": "malformed evidence rejected",
+        "status": "PASS"
+      },
+      {
+        "title": "exactly one request uses the optimized image",
+        "status": "PASS"
+      },
+      {
+        "title": "optimization is included in the shared deadline",
+        "status": "PASS"
+      },
+      {
+        "title": "external cancellation prevents a request",
+        "status": "PASS"
+      },
+      {
+        "title": "Detect manufacturing date region",
+        "status": "PASS"
+      },
+      {
+        "title": "Detect expiry date region",
+        "status": "PASS"
+      },
+      {
+        "title": "Detect unlabelled dates",
+        "status": "PASS"
+      },
+      {
+        "title": "Detect printed date format",
+        "status": "PASS"
+      },
+      {
+        "title": "Detect standalone manufacturing label",
+        "status": "PASS"
+      },
+      {
+        "title": "Detect standalone expiry label",
+        "status": "PASS"
+      },
+      {
+        "title": "Detect best-before label",
+        "status": "PASS"
+      },
+      {
+        "title": "Detect date containing month name",
+        "status": "PASS"
+      },
+      {
+        "title": "Detect compact date",
+        "status": "PASS"
+      },
+      {
+        "title": "Ignore unrelated product text",
+        "status": "PASS"
+      },
+      {
+        "title": "Ignore EAN-13 barcode number",
+        "status": "PASS"
+      },
+      {
+        "title": "Normalize OCR polygon coordinates",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject invalid polygon",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject zero image width",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject collapsed polygon",
+        "status": "PASS"
+      },
+      {
+        "title": "Filter OCR text regions",
+        "status": "PASS"
+      },
+      {
+        "title": "Map video center correctly",
+        "status": "PASS"
+      },
+      {
+        "title": "Handle object-fit cover cropping",
+        "status": "PASS"
+      },
+      {
+        "title": "Handle object-fit contain",
+        "status": "PASS"
+      },
+      {
+        "title": "Handle mirrored front camera",
+        "status": "PASS"
+      },
+      {
+        "title": "two-digit pair provisionally suggests YMD and retains DMY alternative",
+        "status": "PASS"
+      },
+      {
+        "title": "printed compact and separated format guides are recognized",
+        "status": "PASS"
+      },
+      {
+        "title": "printed guide constrains interpretations",
+        "status": "PASS"
+      },
+      {
+        "title": "compact digits retain format provenance",
+        "status": "PASS"
+      },
+      {
+        "title": "chronology compares months and then days within the same year",
+        "status": "PASS"
+      },
+      {
+        "title": "explicit labels eliminate chronologically inconsistent interpretations",
+        "status": "PASS"
+      },
+      {
+        "title": "ambiguous pair never mixes format interpretations",
+        "status": "PASS"
+      },
+      {
+        "title": "duplicate OCR representations do not create extra candidate groups",
+        "status": "PASS"
+      },
+      {
+        "title": "single, invalid, identical and three-date sets are not forced into a pair",
+        "status": "PASS"
+      },
+      {
+        "title": "conflicting labels are not overridden by chronology",
+        "status": "PASS"
+      },
+      {
+        "title": "compact format guide confidence still controls green verification",
+        "status": "PASS"
+      },
+      {
+        "title": "readable uncertain pair skips both focused OCR and Gemini",
+        "status": "PASS"
+      },
+      {
+        "title": "AI failure retains unresolved local candidates",
+        "status": "PASS"
+      },
+      {
+        "title": "usable pair skips focused OCR and Gemini",
+        "status": "PASS"
+      },
+      {
+        "title": "focused OCR recovers expiry without discarding first manufacturing date",
+        "status": "PASS"
+      },
+      {
+        "title": "manufacturing-only readings trigger fallback, never become expiry",
+        "status": "PASS"
+      },
+      {
+        "title": "misleading standalone expiry label does not relabel manufacturing date",
+        "status": "PASS"
+      },
+      {
+        "title": "valid expiry-only product returns locally",
+        "status": "PASS"
+      },
+      {
+        "title": "ambiguous dates invoke AI and remain reviewable",
+        "status": "PASS"
+      },
+      {
+        "title": "invalid AI dates and unchecked AI date fields are rejected",
+        "status": "PASS"
+      },
+      {
+        "title": "late OCR cannot overwrite the result after local budget expires",
+        "status": "PASS"
+      },
+      {
+        "title": "shared deadline preserves first-pass evidence when focus and AI stall",
+        "status": "PASS"
+      },
+      {
+        "title": "external cancellation rejects and does not start fallback",
+        "status": "PASS"
+      },
+      {
+        "title": "unlabelled readable pair is chronological but orange, without AI",
+        "status": "PASS"
+      },
+      {
+        "title": "crop includes labels and guides; focused points map back into the original",
+        "status": "PASS"
+      },
+      {
+        "title": "G1: New draft is empty with quantity 1",
+        "status": "PASS"
+      },
+      {
+        "title": "G2: Clearing preview preserves draft",
+        "status": "PASS"
+      },
+      {
+        "title": "G3: Product confirmation updates draft",
+        "status": "PASS"
+      },
+      {
+        "title": "G4: Expiry confirmation preserves product",
+        "status": "PASS"
+      },
+      {
+        "title": "G5: Barcode confirmation updates draft",
+        "status": "PASS"
+      },
+      {
+        "title": "Three scanner results remain independent",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject invalid expiry chronology",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject unconfirmed product",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject invalid barcode",
+        "status": "PASS"
+      },
+      {
+        "title": "Invalidation preserves last confirmed draft",
+        "status": "PASS"
+      },
+      {
+        "title": "Starting new food resets everything",
+        "status": "PASS"
+      },
+      {
+        "title": "Unpackaged and manually entered products preserve quantity without a brand",
+        "status": "PASS"
+      },
+      {
+        "title": "Reconfirmation replaces only the accepted scanner information",
+        "status": "PASS"
+      },
+      {
+        "title": "Invalid or missing quantities retain the last accepted quantity",
+        "status": "PASS"
+      },
+      {
+        "title": "Invalid calendar dates and all-zero barcodes cannot enter the draft",
+        "status": "PASS"
+      },
+      {
+        "title": "Register food without scanning",
+        "status": "PASS"
+      },
+      {
+        "title": "Manual edits preserve original scan",
+        "status": "PASS"
+      },
+      {
+        "title": "Save manually entered dates",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject incorrect date chronology",
+        "status": "PASS"
+      },
+      {
+        "title": "Reject invalid calendar dates",
+        "status": "PASS"
+      },
+      {
+        "title": "Preserve unknown barcode and quantity",
+        "status": "PASS"
+      },
+      {
+        "title": "Both dates can be intentionally empty",
+        "status": "PASS"
+      },
+      {
+        "title": "Manufacturing date without expiry is accepted",
+        "status": "PASS"
+      },
+      {
+        "title": "Quantity validation and default",
+        "status": "PASS"
+      },
+      {
+        "title": "Actual storage is separate from AI suggestion",
+        "status": "PASS"
+      },
+      {
+        "title": "Conflicting names require user review",
+        "status": "PASS"
+      },
+      {
+        "title": "Equivalent barcode formats do not conflict",
+        "status": "PASS"
+      },
+      {
+        "title": "G10: invalid scanner names and selecting the current scanner are blocked",
+        "status": "PASS"
+      },
+      {
+        "title": "G10: active recognition, lookup or save blocks switching even with a pending result",
+        "status": "PASS"
+      },
+      {
+        "title": "G10: unconfirmed results require permission before switching",
+        "status": "PASS"
+      },
+      {
+        "title": "G10: confirmed or empty scans can switch directly",
+        "status": "PASS"
+      },
+      {
+        "title": "G9: barcode plus expiry does not require a redundant product photo",
+        "status": "PASS"
+      },
+      {
+        "title": "Scanning order: product -> expiry -> barcode",
+        "status": "PASS"
+      },
+      {
+        "title": "Scanning order: product -> barcode -> expiry",
+        "status": "PASS"
+      },
+      {
+        "title": "Scanning order: expiry -> product -> barcode",
+        "status": "PASS"
+      },
+      {
+        "title": "Scanning order: expiry -> barcode -> product",
+        "status": "PASS"
+      },
+      {
+        "title": "Scanning order: barcode -> product -> expiry",
+        "status": "PASS"
+      },
+      {
+        "title": "Scanning order: barcode -> expiry -> product",
+        "status": "PASS"
+      },
+      {
+        "title": "Product first recommends expiry scan",
+        "status": "PASS"
+      },
+      {
+        "title": "Expiry first recommends food identification",
+        "status": "PASS"
+      },
+      {
+        "title": "Barcode first identifies the food",
+        "status": "PASS"
+      },
+      {
+        "title": "Barcode is optional for packaged food",
+        "status": "PASS"
+      },
+      {
+        "title": "Unpackaged food does not require barcode",
+        "status": "PASS"
+      },
+      {
+        "title": "Missing optional brand is detected",
+        "status": "PASS"
+      },
+      {
+        "title": "Invalidating a scan preserves confirmed data",
+        "status": "PASS"
+      },
+      {
+        "title": "Starting new food removes previous information",
+        "status": "PASS"
+      },
+      {
+        "title": "G18/G19 final payload requires identity storage quantity and resolved conflicts",
+        "status": "PASS"
+      },
+      {
+        "title": "G27 empty package size optional dates brand and category remain empty",
+        "status": "PASS"
+      },
+      {
+        "title": "G28 weight and unit survive shared preview clearing",
+        "status": "PASS"
+      },
+      {
+        "title": "G29 mg measurement is accepted without conversion",
+        "status": "PASS"
+      },
+      {
+        "title": "G29 g measurement is accepted without conversion",
+        "status": "PASS"
+      },
+      {
+        "title": "G29 kg measurement is accepted without conversion",
+        "status": "PASS"
+      },
+      {
+        "title": "G29 ml measurement is accepted without conversion",
+        "status": "PASS"
+      },
+      {
+        "title": "G29 L measurement is accepted without conversion",
+        "status": "PASS"
+      },
+      {
+        "title": "G29 pieces measurement is accepted without conversion",
+        "status": "PASS"
+      },
+      {
+        "title": "G29 missing incompatible and invalid measurement combinations rejected",
+        "status": "PASS"
+      },
+      {
+        "title": "G30 original source remains beside manual overrides in submitted provenance",
+        "status": "PASS"
+      },
+      {
+        "title": "G23 retry service sends the supplied idempotency key and credentials",
+        "status": "PASS"
+      },
+      {
+        "title": "G26 timeout and invalid acknowledgement do not report success",
+        "status": "PASS"
+      },
+      {
+        "title": "G26 validation rejection allows correcting the draft",
+        "status": "PASS"
+      },
+      {
+        "title": "G23 recovery preserves complete draft and request ID without leaking into another account",
+        "status": "PASS"
+      },
+      {
+        "title": "G26 malformed recovery data does not crash the scanner",
+        "status": "PASS"
+      },
+      {
+        "title": "cancelled caller leaves worker locked until prediction completes",
+        "status": "PASS"
+      },
+      {
+        "title": "prediction parameters and successful results pass through",
+        "status": "PASS"
+      },
+      {
+        "title": "Gemini fixture garlic passes through the real service normalization",
+        "status": "PASS"
+      },
+      {
+        "title": "Gemini fixture ginger passes through the real service normalization",
+        "status": "PASS"
+      },
+      {
+        "title": "Gemini fixture watermelon passes through the real service normalization",
+        "status": "PASS"
+      },
+      {
+        "title": "Gemini fixture onion passes through the real service normalization",
+        "status": "PASS"
+      },
+      {
+        "title": "Gemini fixture samaposha passes through the real service normalization",
+        "status": "PASS"
+      },
+      {
+        "title": "Gemini fixture ham passes through the real service normalization",
+        "status": "PASS"
+      },
+      {
+        "title": "Gemini fixture nonFood passes through the real service normalization",
+        "status": "PASS"
+      },
+      {
+        "title": "G5.4 source package size and leading zeros survive preview clearing and editing",
+        "status": "PASS"
+      },
+      {
+        "title": "G7.2 mocked Gemini evidence travels through real date classification to shared draft",
+        "status": "PASS"
+      },
+      {
+        "title": "G13.1 generated unknown GTIN validates and goes through actual lookup response handling",
+        "status": "PASS"
+      },
+      {
+        "title": "G15.3 invalid edited quantities reject without altering original draft",
+        "status": "PASS"
+      },
+      {
+        "title": "G17.6 clearing overrides restores both original sources and keeps quantity",
+        "status": "PASS"
+      },
+      {
+        "title": "G10.7 reset clears every raw scan linked barcode manual correction active confirmation and quantity",
+        "status": "PASS"
+      },
+      {
+        "title": "H8 H9 H11 one synchronous claim prevents manual automatic and rerender duplicates",
+        "status": "PASS"
+      },
+      {
+        "title": "H lifecycle reset aborts old requests and suppresses late results",
+        "status": "PASS"
+      },
+      {
+        "title": "H lifecycle cancel aborts old requests and suppresses late results",
+        "status": "PASS"
+      },
+      {
+        "title": "H12 two distinct fresh matching frames preserve leading zeros",
+        "status": "PASS"
+      },
+      {
+        "title": "H12 rejects invalid detections",
+        "status": "PASS"
+      },
+      {
+        "title": "H12 rejects future detections",
+        "status": "PASS"
+      },
+      {
+        "title": "H12 rejects stale detections",
+        "status": "PASS"
+      },
+      {
+        "title": "H12 rejects unverified detections",
+        "status": "PASS"
+      },
+      {
+        "title": "H12 rejects multiple detections",
+        "status": "PASS"
+      },
+      {
+        "title": "H12 rejects missing detections",
+        "status": "PASS"
+      },
+      {
+        "title": "H12 duplicate timestamp inconsistent code and long gaps cannot establish consensus",
+        "status": "PASS"
+      },
+      {
+        "title": "H8 ready-to-capture orchestration timing and exactly one dispatch",
+        "status": "PASS"
+      },
+      {
+        "title": "H15.1 missing and invalid preferences default ON",
+        "status": "PASS"
+      },
+      {
+        "title": "H15.2 explicit OFF round trips through storage",
+        "status": "PASS"
+      },
+      {
+        "title": "H15.3 denied storage access and writes are safe",
+        "status": "PASS"
+      },
+      {
+        "title": "H17 positioning instruction for product makes no recognition claim",
+        "status": "PASS"
+      },
+      {
+        "title": "H17 positioning instruction for expiry makes no recognition claim",
+        "status": "PASS"
+      },
+      {
+        "title": "H17 positioning instruction for barcode makes no recognition claim",
+        "status": "PASS"
+      },
+      {
+        "title": "H17 CAMERA_INITIALIZING  has actionable guidance",
+        "status": "PASS"
+      },
+      {
+        "title": "H17 LOW_QUALITY More light needed has actionable guidance",
+        "status": "PASS"
+      },
+      {
+        "title": "H17 LOW_QUALITY Too much glare has actionable guidance",
+        "status": "PASS"
+      },
+      {
+        "title": "H17 LOW_QUALITY Allow the camera to focus has actionable guidance",
+        "status": "PASS"
+      },
+      {
+        "title": "H17 STABILIZING  has actionable guidance",
+        "status": "PASS"
+      },
+      {
+        "title": "H17 READY  has actionable guidance",
+        "status": "PASS"
+      },
+      {
+        "title": "H17 ERROR provider secret stack has actionable guidance",
+        "status": "PASS"
+      },
+      {
+        "title": "H20 network and timeout errors offer recovery without backend details",
+        "status": "PASS"
+      },
+      {
+        "title": "red packet explicit labels",
+        "status": "PASS"
+      },
+      {
+        "title": "Mentos manufacturing is never expiry",
+        "status": "PASS"
+      },
+      {
+        "title": "yellow packet format guide",
+        "status": "PASS"
+      },
+      {
+        "title": "single ambiguous tin date requires review",
+        "status": "PASS"
+      },
+      {
+        "title": "single tin date with DMY guide remains inferred",
+        "status": "PASS"
+      },
+      {
+        "title": "Best If Used By",
+        "status": "PASS"
+      },
+      {
+        "title": "expiry first order",
+        "status": "PASS"
+      },
+      {
+        "title": "unlabelled chronology compares years",
+        "status": "PASS"
+      },
+      {
+        "title": "chronology compares months",
+        "status": "PASS"
+      },
+      {
+        "title": "chronology compares days",
+        "status": "PASS"
+      },
+      {
+        "title": "invalid calendar rejected",
+        "status": "PASS"
+      },
+      {
+        "title": "leap date accepted",
+        "status": "PASS"
+      },
+      {
+        "title": "nonleap February rejected",
+        "status": "PASS"
+      },
+      {
+        "title": "space separated",
+        "status": "PASS"
+      },
+      {
+        "title": "compact ISO",
+        "status": "PASS"
+      },
+      {
+        "title": "compact DMY",
+        "status": "PASS"
+      },
+      {
+        "title": "barcode ignored",
+        "status": "PASS"
+      },
+      {
+        "title": "batch number excluded",
+        "status": "PASS"
+      },
+      {
+        "title": "clock time excluded",
+        "status": "PASS"
+      },
+      {
+        "title": "conflicting labelled expiry requires review",
+        "status": "PASS"
+      },
+      {
+        "title": "manufacturing after expiry requires review",
+        "status": "PASS"
+      },
+      {
+        "title": "low OCR confidence requires review",
+        "status": "PASS"
+      },
+      {
+        "title": "spatial left label associates",
+        "status": "PASS"
+      },
+      {
+        "title": "distant label is not associated",
+        "status": "PASS"
+      },
+      {
+        "title": "merged polygon contains both date boxes",
+        "status": "PASS"
+      },
+      {
+        "title": "two compatible fresh frames verify",
+        "status": "PASS"
+      },
+      {
+        "title": "stale, moved and changed dates cannot verify",
+        "status": "PASS"
+      },
+      {
+        "title": "manual drafts start empty and do not guess food type",
+        "status": "PASS"
+      },
+      {
+        "title": "confirmation trims name and retains manually entered quantity",
+        "status": "PASS"
+      },
+      {
+        "title": "manual confirmation requires a name and food type",
+        "status": "PASS"
+      },
+      {
+        "title": "changing to unpackaged clears the brand and confirmation",
+        "status": "PASS"
+      },
+      {
+        "title": "alternative selection requires a fresh confirmation",
+        "status": "PASS"
+      },
+      {
+        "title": "high confidence food is recognized and AI quantity is discarded",
+        "status": "PASS"
+      },
+      {
+        "title": "low confidence or multiple different foods require review",
+        "status": "PASS"
+      },
+      {
+        "title": "possible matches are preserved, deduplicated and sanitized",
+        "status": "PASS"
+      },
+      {
+        "title": "invalid API response is rejected",
+        "status": "PASS"
+      },
+      {
+        "title": "direct product recognition makes exactly one API request",
+        "status": "PASS"
+      },
+      {
+        "title": "invalid photograph does not start an API request",
+        "status": "PASS"
+      },
+      {
+        "title": "deadline aborts hanging work and exposes manual recovery message",
+        "status": "PASS"
+      },
+      {
+        "title": "pre-cancelled operation never starts",
+        "status": "PASS"
+      },
+      {
+        "title": "cancellation propagates during a request, even when the transport ignores it",
+        "status": "PASS"
+      },
+      {
+        "title": "quantity defaults to one for new and blank drafts",
+        "status": "PASS"
+      },
+      {
+        "title": "quantity rejects zero, negatives, decimals, text and unsafe integers",
+        "status": "PASS"
+      }
+    ],
+    "backend": [
+      {
+        "title": "normalization preserves zeroes and unifies UPC/EAN representations",
+        "status": "PASS"
+      },
+      {
+        "title": "invalid lengths, checksum, all-zero and numeric input are rejected",
+        "status": "PASS"
+      },
+      {
+        "title": "registration requires independent packaging entry and a nonempty name",
+        "status": "PASS"
+      },
+      {
+        "title": "registration allowlist excludes owner, dates, quantities and external provenance",
+        "status": "PASS"
+      },
+      {
+        "title": "personal catalogue is first and never calls providers for a saved product",
+        "status": "PASS"
+      },
+      {
+        "title": "separate accounts never share personal records",
+        "status": "PASS"
+      },
+      {
+        "title": "re-registration updates one owner+normalized barcode entry",
+        "status": "PASS"
+      },
+      {
+        "title": "authentication is required for lookup and registration",
+        "status": "PASS"
+      },
+      {
+        "title": "OFF successes are separately cached for seven days",
+        "status": "PASS"
+      },
+      {
+        "title": "OFF not-found cached for six hours still allows UPC fallback",
+        "status": "PASS"
+      },
+      {
+        "title": "expired Mongo cache is not used while waiting for TTL deletion",
+        "status": "PASS"
+      },
+      {
+        "title": "negative cache expiry causes a fresh OFF request",
+        "status": "PASS"
+      },
+      {
+        "title": "provider failure is not stored as a six-hour negative cache",
+        "status": "PASS"
+      },
+      {
+        "title": "UPC fallback after OFF failure is a suggestion, never a permanent record",
+        "status": "PASS"
+      },
+      {
+        "title": "concurrent equivalent barcodes share public provider work across users",
+        "status": "PASS"
+      },
+      {
+        "title": "repeated lookups reuse brief memory suggestions",
+        "status": "PASS"
+      },
+      {
+        "title": "new personal registrations override cached external suggestions",
+        "status": "PASS"
+      },
+      {
+        "title": "Mongo read failure permits external lookup and reports a warning",
+        "status": "PASS"
+      },
+      {
+        "title": "failed saves never report success",
+        "status": "PASS"
+      },
+      {
+        "title": "aborting one consumer does not cancel another shared lookup",
+        "status": "PASS"
+      },
+      {
+        "title": "model indexes enforce per-user uniqueness and expiring separate OFF cache",
+        "status": "PASS"
+      },
+      {
+        "title": "OFF sends identifying user agent, uses staging auth and retains attribution",
+        "status": "PASS"
+      },
+      {
+        "title": "OFF without identifying contact fails without a network request",
+        "status": "PASS"
+      },
+      {
+        "title": "wrong barcode or malformed OFF response is not accepted",
+        "status": "PASS"
+      },
+      {
+        "title": "provider deadline includes stalled body parsing",
+        "status": "PASS"
+      },
+      {
+        "title": "UPC matches equivalent barcodes rather than taking the first item",
+        "status": "PASS"
+      },
+      {
+        "title": "UPC can be disabled without making a request",
+        "status": "PASS"
+      },
+      {
+        "title": "429 cooldown prevents immediate repeat provider requests",
+        "status": "PASS"
+      },
+      {
+        "title": "HTTP routes enforce authentication and ignore supplied owner identity",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: OFF HTTP 503 recovers through UPCitemdb",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: OFF HTTP 500 recovers through UPCitemdb",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: OFF network failure recovers through UPCitemdb",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: OFF malformed JSON recovers through UPCitemdb",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: OFF invalid response shape recovers through UPCitemdb",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: OFF wrong barcode recovers through UPCitemdb",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: OFF rate limit recovers through UPCitemdb",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: stalled OFF request aborts after the real provider deadline and falls back",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: both providers fail -> unavailable, then manual save and local retrieval work",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: both providers stall -> bounded unavailable result, all fetches aborted",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: OFF not-found plus UPC failure is unavailable, not unknown",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: genuine misses in both providers remain unknown",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: cached OFF product remains available during an external outage",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: retry succeeds once provider recovers and 15-second failure reuse expires",
+        "status": "PASS"
+      },
+      {
+        "title": "F4.6: UPC rate limit suppresses calls until Retry-After expires, then recovers",
+        "status": "PASS"
+      },
+      {
+        "title": "V10 sends only image evidence and one structured request",
+        "status": "PASS"
+      },
+      {
+        "title": "client cancellation aborts the Gemini request",
+        "status": "PASS"
+      },
+      {
+        "title": "response-body parsing shares the request deadline",
+        "status": "PASS"
+      },
+      {
+        "title": "pre-cancelled action makes zero requests",
+        "status": "PASS"
+      },
+      {
+        "title": "rate limits do not trigger another model attempt",
+        "status": "PASS"
+      },
+      {
+        "title": "G14.1 real MongoDB persists and retrieves optional dates through Express",
+        "status": "PASS"
+      },
+      {
+        "title": "G14.2 real MongoDB persists and retrieves optional dates through Express",
+        "status": "PASS"
+      },
+      {
+        "title": "G14.3 real MongoDB persists and retrieves optional dates through Express",
+        "status": "PASS"
+      },
+      {
+        "title": "G14.4 API clearing uses null and updates the same record",
+        "status": "PASS"
+      },
+      {
+        "title": "G12.4 rejects chronology in create and partial update without altering stored dates",
+        "status": "PASS"
+      },
+      {
+        "title": "API rejects invalid dates and quantities without inserting records",
+        "status": "PASS"
+      },
+      {
+        "title": "optional dates preserve authentication and owner isolation",
+        "status": "PASS"
+      },
+      {
+        "title": "legacy records without optional fields remain visible and editable",
+        "status": "PASS"
+      },
+      {
+        "title": "undated food is never classified expired or assigned a fake date",
+        "status": "PASS"
+      },
+      {
+        "title": "G13.1 real catalogue fallback returns unknown using mocked external providers",
+        "status": "PASS"
+      },
+      {
+        "title": "catalogue updates normalized barcode without duplicates or pantry fields",
+        "status": "PASS"
+      },
+      {
+        "title": "G20/G21/G22 final API registration persists pantry and reusable catalogue relationship",
+        "status": "PASS"
+      },
+      {
+        "title": "G19 backend rejects invalid final details before any writes",
+        "status": "PASS"
+      },
+      {
+        "title": "G23 concurrent duplicate requests and response-loss retry create one batch",
+        "status": "PASS"
+      },
+      {
+        "title": "G23 separate batches reuse catalogue without combining dates or quantities",
+        "status": "PASS"
+      },
+      {
+        "title": "G24/G30 full persistence retains manual corrections and original recognition evidence",
+        "status": "PASS"
+      },
+      {
+        "title": "G25 registration requires auth and isolates ownership and inventory updates",
+        "status": "PASS"
+      },
+      {
+        "title": "G26 standalone failure after catalogue write recovers with same key",
+        "status": "PASS"
+      },
+      {
+        "title": "G26 standalone failure after pantry write stays hidden until retry completes",
+        "status": "PASS"
+      },
+      {
+        "title": "G23 completed receipt never recreates a deleted or consumed batch",
+        "status": "PASS"
+      },
+      {
+        "title": "G27/G28/G29 empty optional fields and all supported units persist without inference",
+        "status": "PASS"
+      },
+      {
+        "title": "G29 API rejects missing and incompatible measurement pairs",
+        "status": "PASS"
+      },
+      {
+        "title": "G21/G31 unbarcoded manual products reuse catalogue without fabricated GTIN",
+        "status": "PASS"
+      },
+      {
+        "title": "G33/G34 CONSUMED retains complete snapshot after all food is used",
+        "status": "PASS"
+      },
+      {
+        "title": "G33/G34 WASTED retains complete snapshot after all food is used",
+        "status": "PASS"
+      },
+      {
+        "title": "G21 legacy catalogue index migration preserves barcode uniqueness and supports multiple foods without barcodes",
+        "status": "PASS"
+      },
+      {
+        "title": "G26 replica-set transaction rolls back catalogue and pantry then retry succeeds",
+        "status": "PASS"
+      },
+      {
+        "title": "G23 transaction concurrency and late retries remain idempotent",
+        "status": "PASS"
+      },
+      {
+        "title": "one structured image request preserves all evidence",
+        "status": "PASS"
+      },
+      {
+        "title": "backend aborts on deadline with no retry",
+        "status": "PASS"
+      },
+      {
+        "title": "failed responses and malformed evidence are not retried",
+        "status": "PASS"
+      },
+      {
+        "title": "accepts clearly recognized Apple",
+        "status": "PASS"
+      },
+      {
+        "title": "accepts clearly recognized Carrot",
+        "status": "PASS"
+      },
+      {
+        "title": "accepts clearly recognized Curry leaves",
+        "status": "PASS"
+      },
+      {
+        "title": "accepts clearly recognized Turmeric",
+        "status": "PASS"
+      },
+      {
+        "title": "packaged food preserves a visible brand but never infers quantity",
+        "status": "PASS"
+      },
+      {
+        "title": "unpackaged food has no brand",
+        "status": "PASS"
+      },
+      {
+        "title": "low confidence requires review",
+        "status": "PASS"
+      },
+      {
+        "title": "multiple foods requires review",
+        "status": "PASS"
+      },
+      {
+        "title": "unknown packaging requires review",
+        "status": "PASS"
+      },
+      {
+        "title": "missing identity requires review",
+        "status": "PASS"
+      },
+      {
+        "title": "explicit uncertainty requires review",
+        "status": "PASS"
+      },
+      {
+        "title": "review preserves distinct possible matches",
+        "status": "PASS"
+      },
+      {
+        "title": "definite non-food clears food metadata",
+        "status": "PASS"
+      },
+      {
+        "title": "uncertain non-food is review",
+        "status": "PASS"
+      },
+      {
+        "title": "malformed model results are rejected",
+        "status": "PASS"
+      },
+      {
+        "title": "one structured request sends the photograph and configured model",
+        "status": "PASS"
+      },
+      {
+        "title": "deadline aborts the request without retry",
+        "status": "PASS"
+      },
+      {
+        "title": "deadline includes stalled response parsing",
+        "status": "PASS"
+      },
+      {
+        "title": "cancelled requests never start Gemini",
+        "status": "PASS"
+      },
+      {
+        "title": "failed Gemini response is not retried",
+        "status": "PASS"
+      },
+      {
+        "title": "missing API credentials fail before a request",
+        "status": "PASS"
+      }
+    ],
+    "browser": [
+      {
+        "title": "H6 automatic full-resolution photo reaches existing review without API recognition",
+        "file": "autoCapture.spec.js",
+        "line": 16,
+        "status": "PASS",
+        "durationMs": 4262,
+        "output": []
+      },
+      {
+        "title": "H7 pause and scanner switching prevent old attempt capture",
+        "file": "autoCapture.spec.js",
+        "line": 23,
+        "status": "PASS",
+        "durationMs": 1142,
+        "output": []
+      },
+      {
+        "title": "H6 camera shutdown cancels automatic capture",
+        "file": "autoCapture.spec.js",
+        "line": 30,
+        "status": "PASS",
+        "durationMs": 793,
+        "output": []
+      },
+      {
+        "title": "H7 closing scanner stops existing stream and removes capture controls",
+        "file": "autoCapture.spec.js",
+        "line": 36,
+        "status": "PASS",
+        "durationMs": 1079,
+        "output": []
+      },
+      {
+        "title": "H8 H9 automatic product uses one request and confirms into shared draft",
+        "file": "automaticScanners.spec.js",
+        "line": 59,
+        "status": "PASS",
+        "durationMs": 2393,
+        "output": [
+          "H8 product synthetic camera to review 1363ms; requests=1\n",
+          "H timing [{\"captureEncodingMs\":1.899999976158142},{\"captureToRequestMs\":46.90000003576279}]\n"
+        ]
+      },
+      {
+        "title": "H9 automatic non-food result stays in existing review",
+        "file": "automaticScanners.spec.js",
+        "line": 68,
+        "status": "PASS",
+        "durationMs": 2067,
+        "output": []
+      },
+      {
+        "title": "H9 failure does not loop and Scan Again makes one intentional new attempt",
+        "file": "automaticScanners.spec.js",
+        "line": 72,
+        "status": "PASS",
+        "durationMs": 5224,
+        "output": []
+      },
+      {
+        "title": "H9 product Edit Details remains available after automatic recognition",
+        "file": "automaticScanners.spec.js",
+        "line": 78,
+        "status": "PASS",
+        "durationMs": 2901,
+        "output": []
+      },
+      {
+        "title": "H10 H11 automatic dates preserve product and quantity and accept manual correction",
+        "file": "automaticScanners.spec.js",
+        "line": 84,
+        "status": "PASS",
+        "durationMs": 5355,
+        "output": []
+      },
+      {
+        "title": "H11 failed dates allow optional blank confirmation without automatic retries",
+        "file": "automaticScanners.spec.js",
+        "line": 96,
+        "status": "PASS",
+        "durationMs": 3368,
+        "output": []
+      },
+      {
+        "title": "H12 H13 samaposha matching decoded events automatically look up once",
+        "file": "automaticScanners.spec.js",
+        "line": 102,
+        "status": "PASS",
+        "durationMs": 1563,
+        "output": [
+          "H13 samaposha injected detection to review 371ms; requests=1\n",
+          "H timing [{\"detectionToLookupMs\":0.6000000238418579}]\n"
+        ]
+      },
+      {
+        "title": "H12 H13 ham matching decoded events automatically look up once",
+        "file": "automaticScanners.spec.js",
+        "line": 102,
+        "status": "PASS",
+        "durationMs": 1774,
+        "output": [
+          "H13 ham injected detection to review 329ms; requests=1\n",
+          "H timing [{\"detectionToLookupMs\":0.5999999642372131}]\n"
+        ]
+      },
+      {
+        "title": "H13 unknown handoff preserves barcode and quantity for automatic Gemini",
+        "file": "automaticScanners.spec.js",
+        "line": 112,
+        "status": "PASS",
+        "durationMs": 3591,
+        "output": []
+      },
+      {
+        "title": "H13 unavailable catalogue is not unknown and retries only by user action",
+        "file": "automaticScanners.spec.js",
+        "line": 119,
+        "status": "PASS",
+        "durationMs": 1409,
+        "output": []
+      },
+      {
+        "title": "H13 Scan Again intentionally rearms barcode lookup",
+        "file": "automaticScanners.spec.js",
+        "line": 124,
+        "status": "PASS",
+        "durationMs": 1893,
+        "output": []
+      },
+      {
+        "title": "H lifecycle background cancels delayed product and ignores its stale result",
+        "file": "automaticScanners.spec.js",
+        "line": 129,
+        "status": "PASS",
+        "durationMs": 2435,
+        "output": []
+      },
+      {
+        "title": "H lifecycle manual shutter wins without racing automatic capture",
+        "file": "automaticScanners.spec.js",
+        "line": 137,
+        "status": "PASS",
+        "durationMs": 699,
+        "output": []
+      },
+      {
+        "title": "H lifecycle rapid mode switches cancel old capture windows",
+        "file": "automaticScanners.spec.js",
+        "line": 143,
+        "status": "PASS",
+        "durationMs": 2008,
+        "output": []
+      },
+      {
+        "title": "H11 invalid chronology blocks confirmation and intentional reread retries dates",
+        "file": "automaticScanners.spec.js",
+        "line": 148,
+        "status": "PASS",
+        "durationMs": 2587,
+        "output": []
+      },
+      {
+        "title": "H13 unknown barcode keeps previously confirmed dates",
+        "file": "automaticScanners.spec.js",
+        "line": 156,
+        "status": "PASS",
+        "durationMs": 4352,
+        "output": []
+      },
+      {
+        "title": "H lifecycle background cancels delayed lookup and new food cannot receive old result",
+        "file": "automaticScanners.spec.js",
+        "line": 164,
+        "status": "PASS",
+        "durationMs": 2376,
+        "output": []
+      },
+      {
+        "title": "H lifecycle camera switch restarts history and only final stable camera captures",
+        "file": "automaticScanners.spec.js",
+        "line": 174,
+        "status": "PASS",
+        "durationMs": 2008,
+        "output": []
+      },
+      {
+        "title": "H lifecycle close aborts delayed recognition and prevents stale review",
+        "file": "automaticScanners.spec.js",
+        "line": 180,
+        "status": "PASS",
+        "durationMs": 2497,
+        "output": []
+      },
+      {
+        "title": "H automatic review saves only at final registration and stays paused while saving",
+        "file": "automaticScanners.spec.js",
+        "line": 186,
+        "status": "PASS",
+        "durationMs": 2319,
+        "output": []
+      },
+      {
+        "title": "H12 optical Quagga2 samaposha synthetic video automatically reaches catalogue",
+        "file": "opticalBarcode.spec.js",
+        "line": 11,
+        "status": "PASS",
+        "durationMs": 1461,
+        "output": []
+      },
+      {
+        "title": "H12 optical Quagga2 ham synthetic video automatically reaches catalogue",
+        "file": "opticalBarcode.spec.js",
+        "line": 11,
+        "status": "PASS",
+        "durationMs": 1591,
+        "output": []
+      },
+      {
+        "title": "G14 pantry form accepts both dates blank",
+        "file": "optionalDates.spec.js",
+        "line": 8,
+        "status": "PASS",
+        "durationMs": 534,
+        "output": []
+      },
+      {
+        "title": "G14 pantry form accepts manufacturing only",
+        "file": "optionalDates.spec.js",
+        "line": 8,
+        "status": "PASS",
+        "durationMs": 493,
+        "output": []
+      },
+      {
+        "title": "G14 undated pantry record renders edits and clears dates without crashing",
+        "file": "optionalDates.spec.js",
+        "line": 28,
+        "status": "PASS",
+        "durationMs": 647,
+        "output": []
+      },
+      {
+        "title": "G11 mobile shared editor remains usable without horizontal overflow",
+        "file": "optionalDates.spec.js",
+        "line": 49,
+        "status": "PASS",
+        "durationMs": 796,
+        "output": []
+      },
+      {
+        "title": "G5.4 package size and recognition source survive switching",
+        "file": "phaseG.spec.js",
+        "line": 99,
+        "status": "PASS",
+        "durationMs": 1073,
+        "output": []
+      },
+      {
+        "title": "G5.5 Start New Food clears barcode information",
+        "file": "phaseG.spec.js",
+        "line": 106,
+        "status": "PASS",
+        "durationMs": 1041,
+        "output": []
+      },
+      {
+        "title": "G6.2 packaged Gemini result recommends expiry",
+        "file": "phaseG.spec.js",
+        "line": 107,
+        "status": "PASS",
+        "durationMs": 877,
+        "output": []
+      },
+      {
+        "title": "G6.4 product then expiry then barcode preserves all information",
+        "file": "phaseG.spec.js",
+        "line": 108,
+        "status": "PASS",
+        "durationMs": 1477,
+        "output": []
+      },
+      {
+        "title": "G7.1 start new food with expiry first",
+        "file": "phaseG.spec.js",
+        "line": 113,
+        "status": "PASS",
+        "durationMs": 1037,
+        "output": []
+      },
+      {
+        "title": "G7.2 confirm both recognized dates",
+        "file": "phaseG.spec.js",
+        "line": 114,
+        "status": "PASS",
+        "durationMs": 924,
+        "output": []
+      },
+      {
+        "title": "G7.3 expiry first recommends food identification",
+        "file": "phaseG.spec.js",
+        "line": 115,
+        "status": "PASS",
+        "durationMs": 867,
+        "output": []
+      },
+      {
+        "title": "G7.4 product confirmation retains earlier dates",
+        "file": "phaseG.spec.js",
+        "line": 116,
+        "status": "PASS",
+        "durationMs": 1103,
+        "output": []
+      },
+      {
+        "title": "G8.1 start new food with barcode first",
+        "file": "phaseG.spec.js",
+        "line": 117,
+        "status": "PASS",
+        "durationMs": 887,
+        "output": []
+      },
+      {
+        "title": "G8.2 known barcode details are confirmed with leading zeros",
+        "file": "phaseG.spec.js",
+        "line": 118,
+        "status": "PASS",
+        "durationMs": 944,
+        "output": []
+      },
+      {
+        "title": "G8.4 expiry confirmation retains barcode details",
+        "file": "phaseG.spec.js",
+        "line": 119,
+        "status": "PASS",
+        "durationMs": 1226,
+        "output": []
+      },
+      {
+        "title": "G9.1 expiry-only draft detects missing food name",
+        "file": "phaseG.spec.js",
+        "line": 120,
+        "status": "PASS",
+        "durationMs": 833,
+        "output": []
+      },
+      {
+        "title": "G9.2 packaged food without dates recommends expiry",
+        "file": "phaseG.spec.js",
+        "line": 121,
+        "status": "PASS",
+        "durationMs": 780,
+        "output": []
+      },
+      {
+        "title": "G9.4 ginger does not require barcode",
+        "file": "phaseG.spec.js",
+        "line": 122,
+        "status": "PASS",
+        "durationMs": 864,
+        "output": []
+      },
+      {
+        "title": "G9.5 missing brand and category displayed as optional",
+        "file": "phaseG.spec.js",
+        "line": 123,
+        "status": "PASS",
+        "durationMs": 960,
+        "output": []
+      },
+      {
+        "title": "G10.3 warning before switching unconfirmed scan",
+        "file": "phaseG.spec.js",
+        "line": 128,
+        "status": "PASS",
+        "durationMs": 789,
+        "output": []
+      },
+      {
+        "title": "G10.4 cancelling switch retains unconfirmed scan",
+        "file": "phaseG.spec.js",
+        "line": 133,
+        "status": "PASS",
+        "durationMs": 819,
+        "output": []
+      },
+      {
+        "title": "G10.5 accepting switch discards only unconfirmed preview",
+        "file": "phaseG.spec.js",
+        "line": 137,
+        "status": "PASS",
+        "durationMs": 1102,
+        "output": []
+      },
+      {
+        "title": "G10.6 switching blocked during Gemini and catalogue requests",
+        "file": "phaseG.spec.js",
+        "line": 143,
+        "status": "PASS",
+        "durationMs": 1215,
+        "output": []
+      },
+      {
+        "title": "G10.7 reset clears scans manual edits storage and dates",
+        "file": "phaseG.spec.js",
+        "line": 156,
+        "status": "PASS",
+        "durationMs": 1301,
+        "output": []
+      },
+      {
+        "title": "G11.1 register entirely manually",
+        "file": "phaseG.spec.js",
+        "line": 160,
+        "status": "PASS",
+        "durationMs": 830,
+        "output": []
+      },
+      {
+        "title": "G11.3 saved name brand category update summary",
+        "file": "phaseG.spec.js",
+        "line": 166,
+        "status": "PASS",
+        "durationMs": 1054,
+        "output": []
+      },
+      {
+        "title": "G11.4 cancel discards unsaved editor changes",
+        "file": "phaseG.spec.js",
+        "line": 167,
+        "status": "PASS",
+        "durationMs": 924,
+        "output": []
+      },
+      {
+        "title": "G12.1 manually save manufacturing date",
+        "file": "phaseG.spec.js",
+        "line": 171,
+        "status": "PASS",
+        "durationMs": 1347,
+        "output": []
+      },
+      {
+        "title": "G12.2 manually save expiry date",
+        "file": "phaseG.spec.js",
+        "line": 172,
+        "status": "PASS",
+        "durationMs": 1074,
+        "output": []
+      },
+      {
+        "title": "G12.3 correct scanned expiry in shared editor",
+        "file": "phaseG.spec.js",
+        "line": 173,
+        "status": "PASS",
+        "durationMs": 1058,
+        "output": []
+      },
+      {
+        "title": "G12.4 reject manufacturing later than expiry",
+        "file": "phaseG.spec.js",
+        "line": 174,
+        "status": "PASS",
+        "durationMs": 1012,
+        "output": []
+      },
+      {
+        "title": "G13.1 valid unregistered barcode displays Unknown Product",
+        "file": "phaseG.spec.js",
+        "line": 178,
+        "status": "PASS",
+        "durationMs": 823,
+        "output": []
+      },
+      {
+        "title": "G13.2 Scan Product with Gemini switches to product scanner",
+        "file": "phaseG.spec.js",
+        "line": 179,
+        "status": "PASS",
+        "durationMs": 875,
+        "output": []
+      },
+      {
+        "title": "G13.3 linking barcode requires confirmation and supports cancellation",
+        "file": "phaseG.spec.js",
+        "line": 180,
+        "status": "PASS",
+        "durationMs": 2061,
+        "output": []
+      },
+      {
+        "title": "G13.4 linked barcode and quantity survive switch",
+        "file": "phaseG.spec.js",
+        "line": 185,
+        "status": "PASS",
+        "durationMs": 967,
+        "output": []
+      },
+      {
+        "title": "G13.5 Gemini confirmation retains linked barcode",
+        "file": "phaseG.spec.js",
+        "line": 186,
+        "status": "PASS",
+        "durationMs": 1223,
+        "output": []
+      },
+      {
+        "title": "G14.1 manufacturing-only confirmation",
+        "file": "phaseG.spec.js",
+        "line": 187,
+        "status": "PASS",
+        "durationMs": 889,
+        "output": []
+      },
+      {
+        "title": "G14.2 expiry-only confirmation",
+        "file": "phaseG.spec.js",
+        "line": 188,
+        "status": "PASS",
+        "durationMs": 798,
+        "output": []
+      },
+      {
+        "title": "G14.3 blank dates accepted as reviewed",
+        "file": "phaseG.spec.js",
+        "line": 189,
+        "status": "PASS",
+        "durationMs": 749,
+        "output": []
+      },
+      {
+        "title": "G14.4 No Dates Available clears both previous dates",
+        "file": "phaseG.spec.js",
+        "line": 190,
+        "status": "PASS",
+        "durationMs": 978,
+        "output": []
+      },
+      {
+        "title": "G15.3 zero and letters block quantity saving",
+        "file": "phaseG.spec.js",
+        "line": 191,
+        "status": "PASS",
+        "durationMs": 801,
+        "output": []
+      },
+      {
+        "title": "G15.4 quantity three survives all scanner switches",
+        "file": "phaseG.spec.js",
+        "line": 195,
+        "status": "PASS",
+        "durationMs": 1399,
+        "output": []
+      },
+      {
+        "title": "G15.5 reset restores quantity one",
+        "file": "phaseG.spec.js",
+        "line": 199,
+        "status": "PASS",
+        "durationMs": 926,
+        "output": []
+      },
+      {
+        "title": "G16.2 storage selection persists through switching",
+        "file": "phaseG.spec.js",
+        "line": 201,
+        "status": "PASS",
+        "durationMs": 1097,
+        "output": []
+      },
+      {
+        "title": "G16.3 storage selection persists through switching",
+        "file": "phaseG.spec.js",
+        "line": 201,
+        "status": "PASS",
+        "durationMs": 1039,
+        "output": []
+      },
+      {
+        "title": "G17.1 matching Gemini catalogue fields merge without conflict",
+        "file": "phaseG.spec.js",
+        "line": 206,
+        "status": "PASS",
+        "durationMs": 1080,
+        "output": []
+      },
+      {
+        "title": "G17.2 differing names show conflict warning",
+        "file": "phaseG.spec.js",
+        "line": 210,
+        "status": "PASS",
+        "durationMs": 1152,
+        "output": []
+      },
+      {
+        "title": "G17.3 choose scanner value to resolve conflict",
+        "file": "phaseG.spec.js",
+        "line": 211,
+        "status": "PASS",
+        "durationMs": 2486,
+        "output": []
+      },
+      {
+        "title": "G17.4 custom corrected name updates merged summary",
+        "file": "phaseG.spec.js",
+        "line": 212,
+        "status": "PASS",
+        "durationMs": 2394,
+        "output": []
+      },
+      {
+        "title": "G17.5 restore returns original scanner conflicts",
+        "file": "phaseG.spec.js",
+        "line": 213,
+        "status": "PASS",
+        "durationMs": 1330,
+        "output": []
+      },
+      {
+        "title": "G17.6 original scan values survive manual corrections",
+        "file": "phaseG.spec.js",
+        "line": 214,
+        "status": "PASS",
+        "durationMs": 1368,
+        "output": []
+      },
+      {
+        "title": "G18.1 final review shows edits quantity storage package size and sources",
+        "file": "registration.spec.js",
+        "line": 72,
+        "status": "PASS",
+        "durationMs": 969,
+        "output": []
+      },
+      {
+        "title": "G19.1 invalid final draft is blocked until storage is chosen",
+        "file": "registration.spec.js",
+        "line": 77,
+        "status": "PASS",
+        "durationMs": 1015,
+        "output": []
+      },
+      {
+        "title": "G19.2 conflicting scanner values cannot be submitted",
+        "file": "registration.spec.js",
+        "line": 81,
+        "status": "PASS",
+        "durationMs": 1293,
+        "output": []
+      },
+      {
+        "title": "G20.1 final confirmation creates real MongoDB inventory",
+        "file": "registration.spec.js",
+        "line": 85,
+        "status": "PASS",
+        "durationMs": 876,
+        "output": []
+      },
+      {
+        "title": "G21.1 existing barcode catalogue reused across separate registrations",
+        "file": "registration.spec.js",
+        "line": 89,
+        "status": "PASS",
+        "durationMs": 1659,
+        "output": []
+      },
+      {
+        "title": "G22.1 pantry snapshot and catalogue fields remain separate",
+        "file": "registration.spec.js",
+        "line": 95,
+        "status": "PASS",
+        "durationMs": 1142,
+        "output": []
+      },
+      {
+        "title": "G23.1 double click creates one inventory batch",
+        "file": "registration.spec.js",
+        "line": 100,
+        "status": "PASS",
+        "durationMs": 796,
+        "output": []
+      },
+      {
+        "title": "G23.2 retry after lost successful response reuses key and record",
+        "file": "registration.spec.js",
+        "line": 105,
+        "status": "PASS",
+        "durationMs": 772,
+        "output": []
+      },
+      {
+        "title": "G24.1 all reviewed values and original scanner evidence survive persistence",
+        "file": "registration.spec.js",
+        "line": 116,
+        "status": "PASS",
+        "durationMs": 1563,
+        "output": []
+      },
+      {
+        "title": "G23.3 reload after uncertain response retains original registration key",
+        "file": "registration.spec.js",
+        "line": 125,
+        "status": "PASS",
+        "durationMs": 1008,
+        "output": []
+      },
+      {
+        "title": "G25.1 different authenticated user cannot retrieve or edit saved inventory",
+        "file": "registration.spec.js",
+        "line": 136,
+        "status": "PASS",
+        "durationMs": 760,
+        "output": []
+      },
+      {
+        "title": "G26.1 draft stays visible during save and resets only after acknowledgement",
+        "file": "registration.spec.js",
+        "line": 142,
+        "status": "PASS",
+        "durationMs": 764,
+        "output": []
+      },
+      {
+        "title": "G26.2 database interruption preserves draft and retry completes partial registration",
+        "file": "registration.spec.js",
+        "line": 149,
+        "status": "PASS",
+        "durationMs": 860,
+        "output": []
+      },
+      {
+        "title": "G26.3 rejected registration keeps recovery key through correction and clears it only on success",
+        "file": "registration.spec.js",
+        "line": 156,
+        "status": "PASS",
+        "durationMs": 1210,
+        "output": []
+      },
+      {
+        "title": "G27.1 empty optional package size does not block registration",
+        "file": "registration.spec.js",
+        "line": 170,
+        "status": "PASS",
+        "durationMs": 1511,
+        "output": []
+      },
+      {
+        "title": "G27.2 edited package size is persisted and displayed in pantry",
+        "file": "registration.spec.js",
+        "line": 171,
+        "status": "PASS",
+        "durationMs": 946,
+        "output": []
+      },
+      {
+        "title": "G28.1 optional weight remains through switching and MongoDB registration",
+        "file": "registration.spec.js",
+        "line": 175,
+        "status": "PASS",
+        "durationMs": 2024,
+        "output": []
+      },
+      {
+        "title": "G28.2 invalid measurement cannot be saved to draft",
+        "file": "registration.spec.js",
+        "line": 179,
+        "status": "PASS",
+        "durationMs": 891,
+        "output": []
+      },
+      {
+        "title": "G29.1 measurement without a unit is rejected",
+        "file": "registration.spec.js",
+        "line": 184,
+        "status": "PASS",
+        "durationMs": 804,
+        "output": []
+      },
+      {
+        "title": "G29.2 units are displayed with their amount in pantry",
+        "file": "registration.spec.js",
+        "line": 188,
+        "status": "PASS",
+        "durationMs": 1041,
+        "output": []
+      },
+      {
+        "title": "G30.1 barcode leading zeros and original source survive catalogue reuse",
+        "file": "registration.spec.js",
+        "line": 192,
+        "status": "PASS",
+        "durationMs": 2965,
+        "output": []
+      },
+      {
+        "title": "G31.1 unknown barcode manual details are saved only on final confirmation",
+        "file": "registration.spec.js",
+        "line": 197,
+        "status": "PASS",
+        "durationMs": 1441,
+        "output": []
+      },
+      {
+        "title": "G32.1 successive Samaposha and Ginger registrations remain independent",
+        "file": "registration.spec.js",
+        "line": 205,
+        "status": "PASS",
+        "durationMs": 2910,
+        "output": []
+      },
+      {
+        "title": "G33.1 registered food works with existing consumed history",
+        "file": "registration.spec.js",
+        "line": 212,
+        "status": "PASS",
+        "durationMs": 1109,
+        "output": []
+      },
+      {
+        "title": "G34.1 registered food works with existing wasted history",
+        "file": "registration.spec.js",
+        "line": 212,
+        "status": "PASS",
+        "durationMs": 1123,
+        "output": []
+      },
+      {
+        "title": "G35.1 product-first full scanner flow reaches MongoDB",
+        "file": "registration.spec.js",
+        "line": 223,
+        "status": "PASS",
+        "durationMs": 1643,
+        "output": []
+      },
+      {
+        "title": "G35.2 expiry-first full scanner flow reaches MongoDB",
+        "file": "registration.spec.js",
+        "line": 223,
+        "status": "PASS",
+        "durationMs": 1687,
+        "output": []
+      },
+      {
+        "title": "G35.3 barcode-first full scanner flow reaches MongoDB",
+        "file": "registration.spec.js",
+        "line": 223,
+        "status": "PASS",
+        "durationMs": 2662,
+        "output": []
+      },
+      {
+        "title": "H14 H16 manual expiry immediately analyzes one photo with Auto Scan OFF",
+        "file": "scannerExperience.spec.js",
+        "line": 59,
+        "status": "PASS",
+        "durationMs": 864,
+        "output": []
+      },
+      {
+        "title": "H14 H16 manual barcode Enter validates then looks up once preserving leading zeros",
+        "file": "scannerExperience.spec.js",
+        "line": 67,
+        "status": "PASS",
+        "durationMs": 871,
+        "output": []
+      },
+      {
+        "title": "H15 preference survives modes new food and reload; keyboard toggle and focus visible",
+        "file": "scannerExperience.spec.js",
+        "line": 76,
+        "status": "PASS",
+        "durationMs": 1035,
+        "output": []
+      },
+      {
+        "title": "H15 OFF prevents queued capture; ON resumes and review toggles never rearm",
+        "file": "scannerExperience.spec.js",
+        "line": 86,
+        "status": "PASS",
+        "durationMs": 5825,
+        "output": []
+      },
+      {
+        "title": "H16 OFF intentionally accepts live barcode without a photograph",
+        "file": "scannerExperience.spec.js",
+        "line": 94,
+        "status": "PASS",
+        "durationMs": 1023,
+        "output": []
+      },
+      {
+        "title": "H18 analysis is indeterminate; toggle locked; captured photo retained; retry uses same photo once",
+        "file": "scannerExperience.spec.js",
+        "line": 101,
+        "status": "PASS",
+        "durationMs": 976,
+        "output": []
+      },
+      {
+        "title": "H20 failed recognition never loops and hides raw provider errors",
+        "file": "scannerExperience.spec.js",
+        "line": 113,
+        "status": "PASS",
+        "durationMs": 2920,
+        "output": []
+      },
+      {
+        "title": "H20 catalogue editing retains known details and quantity",
+        "file": "scannerExperience.spec.js",
+        "line": 119,
+        "status": "PASS",
+        "durationMs": 1665,
+        "output": []
+      },
+      {
+        "title": "H UI 320x568 responsive camera controls and review",
+        "file": "scannerExperience.spec.js",
+        "line": 126,
+        "status": "PASS",
+        "durationMs": 809,
+        "output": []
+      },
+      {
+        "title": "H UI 375x667 responsive camera controls and review",
+        "file": "scannerExperience.spec.js",
+        "line": 126,
+        "status": "PASS",
+        "durationMs": 773,
+        "output": []
+      },
+      {
+        "title": "H UI 390x844 responsive camera controls and review",
+        "file": "scannerExperience.spec.js",
+        "line": 126,
+        "status": "PASS",
+        "durationMs": 751,
+        "output": []
+      },
+      {
+        "title": "H UI 430x932 responsive camera controls and review",
+        "file": "scannerExperience.spec.js",
+        "line": 126,
+        "status": "PASS",
+        "durationMs": 831,
+        "output": []
+      },
+      {
+        "title": "H UI 844x390 responsive camera controls and review",
+        "file": "scannerExperience.spec.js",
+        "line": 126,
+        "status": "PASS",
+        "durationMs": 873,
+        "output": []
+      },
+      {
+        "title": "H UI 1280x900 responsive camera controls and review",
+        "file": "scannerExperience.spec.js",
+        "line": 126,
+        "status": "PASS",
+        "durationMs": 830,
+        "output": []
+      },
+      {
+        "title": "H18 reduced motion removes capture and spinner animations",
+        "file": "scannerExperience.spec.js",
+        "line": 139,
+        "status": "PASS",
+        "durationMs": 778,
+        "output": []
+      },
+      {
+        "title": "H17 H18 actual stability progress resets on poor lighting without flicker",
+        "file": "scannerExperience.spec.js",
+        "line": 143,
+        "status": "PASS",
+        "durationMs": 1433,
+        "output": []
+      },
+      {
+        "title": "H16 camera denial retains manual registration fallback",
+        "file": "scannerExperience.spec.js",
+        "line": 150,
+        "status": "PASS",
+        "durationMs": 934,
+        "output": []
+      },
+      {
+        "title": "H14 barcode AI fallback immediately analyzes then looks up without Use Photo",
+        "file": "scannerExperience.spec.js",
+        "line": 156,
+        "status": "PASS",
+        "durationMs": 721,
+        "output": []
+      },
+      {
+        "title": "H15 unavailable localStorage still permits session OFF and manual analysis",
+        "file": "scannerExperience.spec.js",
+        "line": 165,
+        "status": "PASS",
+        "durationMs": 939,
+        "output": []
+      },
+      {
+        "title": "H15 invalid stored preference defaults ON in the actual application",
+        "file": "scannerExperience.spec.js",
+        "line": 170,
+        "status": "PASS",
+        "durationMs": 670,
+        "output": []
+      },
+      {
+        "title": "H19 draft editing pauses evaluation and saves without new recognition",
+        "file": "scannerExperience.spec.js",
+        "line": 173,
+        "status": "PASS",
+        "durationMs": 2312,
+        "output": []
+      },
+      {
+        "title": "H18 camera initialization announces Starting camera before capture becomes available",
+        "file": "scannerExperience.spec.js",
+        "line": 181,
+        "status": "PASS",
+        "durationMs": 2520,
+        "output": []
+      }
+    ]
+  },
+  "sourceHashes": {
+    "frontend/src/utils/camera/scannerExperience.js": "7dfb9323e5bc57c266fdfc7de0ff16ea7a506f1d8d201565a82d85a06a216bc9",
+    "frontend/src/pages/ScannerExperience.css": "37fc29bbff83fca02524ad818bc35be74a1545d419a87c06cdd7d4c7dbf0fb4f",
+    "frontend/src/pages/ScanFood.jsx": "91525f1e184eccac0b327dafaef76c49e083fc313c6ebdb77b1ad9e17094f50e",
+    "frontend/src/components/AutomaticScanner.jsx": "dd5c34bae38be0dd2440aff934e3f25bad17010f44c721b85cb2a591c6be63a0",
+    "frontend/src/components/LiveBarcodeOverlay.jsx": "e3368d52d978f397db61e7a0442209c5a412c3fc896e61c6c47328a809a172dd",
+    "frontend/src/components/SmartProductConfirmation.jsx": "0c95482840dee57ce502f1f699b6a519c7fdeb150d7032cec1c56a5fa1991015",
+    "frontend/src/components/SmartExpiryConfirmation.jsx": "718f7f60f1054dd780db1bba3556ff4c9039424f7f472f817437d4d8ae87940f",
+    "frontend/src/components/CatalogueBarcodeConfirmation.jsx": "819b3d0ab42e1aec6776f3f833b8e8505759ee6eccab755658644e84085e2c80",
+    "frontend/tests/scannerExperience.test.mjs": "63e032f8bc35ebd61da19971f4ec65f86647afce0b2c7d31fc0ee79b975983b8",
+    "frontend/tests/e2e/scannerExperience.spec.js": "f3fdb8db3e4dcfe7ad71afcdedf67cc69d19490fcdcc97c9ba1070bf5a0893f5",
+    "frontend/tests/e2e/automaticScanners.spec.js": "27f31e0b9123eebb5fe5b4edfaf542f528124ae5ee53f808e74ed170ba5047b2",
+    "scripts/update-scanner-experience-qa.mjs": "a6f0960a2403401eb36556a5ef25174f016e81437aed6297cae2750b3c9dd093"
+  },
+  "rawHashes": {
+    "frontend": "8c7342e9fefd852fb77b0ac3583ff4dacd9340fb035f7d12bec84f894b8d32be",
+    "backend": "5ed11bf4d302e17e0073ba625e0f20a633f577187fa457212fe96fe1749d5153",
+    "browser": "6387e901ec39763bce8a06b4973fdfdfcaf4b4b5a0613c23ecb91112bc4e57d3",
+    "build": "d68e8f4f7d011d212062eb10ba30c5656cb7e9172deb134f0b0d64934a37e930",
+    "frontendLint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backendLint": "9cc4724c4ba37ad1f7ce6ad4a4dc5e31d0baf3780f6c2f86aea9cbc01390e605"
+  },
+  "commands": {
+    "frontend": "node --test --test-reporter=tap --test-reporter-destination=../.qa-results/h14-frontend.tap tests/*.test.mjs tests/*.test.js",
+    "backend": "node --test --test-concurrency=1 --test-reporter=tap --test-reporter-destination=../.qa-results/h14-backend.tap tests/*.test.mjs",
+    "browser": "npx.cmd playwright test --workers=1",
+    "build": "npm.cmd run build",
+    "backendLint": "node scripts/check-registration-lint.mjs",
+    "whitespace": "git diff --check"
+  },
+  "files": [
+    [
+      "frontend/src/utils/camera/scannerExperience.js",
+      "New",
+      "Safe local preference, customer guidance and sanitized error helpers."
+    ],
+    [
+      "frontend/src/pages/ScannerExperience.css",
+      "New",
+      "Scoped responsive layout, focus/touch targets, progress and reduced motion."
+    ],
+    [
+      "frontend/src/pages/ScanFood.jsx",
+      "Modified",
+      "Toggle, direct manual analysis/lookup, cancellation gates and feedback placement."
+    ],
+    [
+      "frontend/src/components/AutomaticScanner.jsx",
+      "Modified H8 file",
+      "Debounced guidance with actual engine stability progress."
+    ],
+    [
+      "frontend/src/components/LiveBarcodeOverlay.jsx",
+      "Modified",
+      "Optional status text to avoid duplicate customer guidance; outlines retained."
+    ],
+    [
+      "frontend/src/components/SmartProductConfirmation.jsx",
+      "Modified",
+      "Contextual Retry Analysis label; existing confirmation/editing retained."
+    ],
+    [
+      "frontend/src/components/SmartExpiryConfirmation.jsx",
+      "Modified",
+      "Contextual Retry Analysis label; optional dates retained."
+    ],
+    [
+      "frontend/src/components/CatalogueBarcodeConfirmation.jsx",
+      "Modified",
+      "Retry Lookup, prefilled corrections, source retention and friendly errors."
+    ],
+    [
+      "frontend/tests/scannerExperience.test.mjs",
+      "New",
+      "Preference, guidance and safe error unit assertions."
+    ],
+    [
+      "frontend/tests/e2e/scannerExperience.spec.js",
+      "New",
+      "Customer workflow, race, storage, mobile and accessibility tests."
+    ],
+    [
+      "frontend/tests/e2e/automaticScanners.spec.js",
+      "Modified H8 file",
+      "Intentional new manual shutter behavior, retry labels and registration toggle lock assertion."
+    ],
+    [
+      "scripts/update-scanner-experience-qa.mjs",
+      "New",
+      "Generate evidence and tracker from executed results; fail closed on failures."
+    ],
+    [
+      "docs/QA-H14-H20-REPORT.md",
+      "New",
+      "Implementation, regression results, commands and limitations."
+    ],
+    [
+      "docs/QA-H14-H20-TRACKER.md",
+      "New",
+      "Requirement mapping and every new executed test."
+    ],
+    [
+      "docs/QA-H14-H20-EVIDENCE.json",
+      "New",
+      "Machine-readable executed cases and input/source hashes."
+    ],
+    [
+      "docs/H14-H20-CHECKPOINT.md",
+      "New",
+      "Resumption checkpoint and final state."
+    ]
+  ]
+}

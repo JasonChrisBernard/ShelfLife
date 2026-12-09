@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./SmartExpiryConfirmation.css";
 import { isValidISODate } from "../utils/smartExpiry.js";
-export default function SmartExpiryConfirmation({ result, canReadAI, busy, onReadAI, onScanAgain, onConfirm, confirmedResult }) {
+export default function SmartExpiryConfirmation({ retryLabel = "Re-read with AI", result, canReadAI, busy, onReadAI, onScanAgain, onConfirm, confirmedResult }) {
   const [manufacturing, setManufacturing] = useState(result.manufacturingDate || "");
   const [expiry, setExpiry] = useState(result.expiryDate || "");
   const [dateFormat, setDateFormat] = useState(result.dateFormat || null);
@@ -104,7 +104,7 @@ export default function SmartExpiryConfirmation({ result, canReadAI, busy, onRea
             onConfirm({ ...result, dateFormat, manufacturingDate: manufacturing || null, expiryDate: expiry || null, confirmed: true });
             setConfirmed(true);
           }}>{confirmed ? "Dates confirmed" : "Confirm dates"}<span aria-hidden="true">{confirmed ? "\u2713" : "\u2192"}</span></button>
-        {canReadAI && <button className="expiry-review__button" type="button" disabled={busy} onClick={onReadAI}>Re-read with AI</button>}
+        {canReadAI && <button className="expiry-review__button" type="button" disabled={busy} onClick={onReadAI}>{retryLabel}</button>}
         <button className="expiry-review__button expiry-review__button--quiet" type="button" disabled={busy} onClick={onScanAgain}>Scan again</button>
       </div>
       {confirmed && <p className="expiry-review__success" role="status">

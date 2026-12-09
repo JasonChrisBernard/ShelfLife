@@ -28,7 +28,7 @@ const mapPointToScreen = (
   const videoWidth = video.videoWidth;
   const videoHeight = video.videoHeight;
 
-  const fit = getComputedStyle(video).objectFit;
+  const fit = video.objectFit;
 
   const scale =
     fit === "contain"
@@ -81,6 +81,7 @@ const mapPointToScreen = (
 // =====================================
 
 function LiveBarcodeOverlay({
+  showStatus = true,
   videoRef,
   enabled,
   mirrored = false,
@@ -89,6 +90,7 @@ function LiveBarcodeOverlay({
 
   const [detection, setDetection] =
     useState(null);
+  const [geometry, setGeometry] = useState(null);
 
 
   // ===================================
@@ -97,15 +99,23 @@ function LiveBarcodeOverlay({
 
   useEffect(() => {
 
-  setDetection(null);
   onDetectionChange?.(null);
 
   if (!enabled) return;
 
   let cancelled = false;
   let timer;
+  let lastVideoTime = -1;
 
   const publishDetection = (result) => {
+    const video = videoRef.current;
+    if (video?.parentElement && video.videoWidth && video.clientWidth) {
+      const rect = video.getBoundingClientRect(), parent = video.parentElement.getBoundingClientRect();
+      setGeometry({ clientWidth: video.clientWidth, clientHeight: video.clientHeight,
+        videoWidth: video.videoWidth, videoHeight: video.videoHeight, objectFit: getComputedStyle(video).objectFit,
+        videoRect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+        parentRect: { left: parent.left, top: parent.top } });
+    }
 
     setDetection(result);
 
@@ -123,8 +133,12 @@ function LiveBarcodeOverlay({
       if (
         video &&
         video.readyState >= 2 &&
+        !video.paused && !video.ended &&
+        !video.srcObject?.getVideoTracks().some(track => track.readyState !== "live") &&
+        video.currentTime !== lastVideoTime &&
         !document.hidden
       ) {
+        lastVideoTime = video.currentTime;
 
         const result =
           await locateBarcodeInVideo(video);
@@ -166,7 +180,7 @@ function LiveBarcodeOverlay({
     }
   };
 
-  detect();
+  timer = setTimeout(() => { if (!cancelled) { setDetection(null); void detect(); } }, 0);
 
   return () => {
 
@@ -188,7 +202,7 @@ function LiveBarcodeOverlay({
   // CHECK VIDEO AVAILABILITY
   // ===================================
 
-  const video = videoRef.current;
+  const video = geometry;
 
   if (
     !enabled ||
@@ -215,11 +229,7 @@ function LiveBarcodeOverlay({
   const outlineColor =
     verified ? "#22c55e" : "#f59e0b";
 
-  const videoRect =
-    video.getBoundingClientRect();
-
-  const parentRect =
-    video.parentElement.getBoundingClientRect();
+  const { videoRect, parentRect } = video;
 
 
   // ===================================
@@ -312,6 +322,7 @@ function LiveBarcodeOverlay({
 
 
       {/* BARCODE DETECTION STATUS */}
+      {showStatus && <>
 
       <div
         style={{
@@ -356,6 +367,7 @@ function LiveBarcodeOverlay({
             : "Searching for barcode..."}
 
       </div>
+      </>}
 
     </div>
   );

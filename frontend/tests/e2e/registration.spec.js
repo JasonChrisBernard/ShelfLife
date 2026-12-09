@@ -66,7 +66,7 @@ test.beforeEach(async ({ page }) => {
     // Only recognition/providers and auth are deterministic. Inventory/history go to real Express + MongoDB.
     return route.fulfill({ response: await forward(page, route) });
   });
-  await page.goto("/scan"); await expect(page.getByRole("button", { name: "Capture image" })).toBeEnabled();
+  await page.goto("/scan?manualScan=1"); await expect(page.getByRole("button", { name: "Capture image" })).toBeEnabled();
 });
 
 test("G18.1 final review shows edits quantity storage package size and sources", async ({ page }) => {

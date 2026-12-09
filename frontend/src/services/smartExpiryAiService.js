@@ -2,7 +2,7 @@ import { analyzeExpiryImage } from "./visionService.js";
 import { classifyGeminiEvidence } from "../utils/expiryGeminiLogic.js";
 import { withExpiryDeadline } from "../utils/expiryDeadline.js";
 
-export function optimizeExpiryImage(image, { signal }) {
+export function optimizeExpiryImage(image, { signal, maxDimension = 1600, quality = 0.88 }) {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const photo = new Image();
@@ -13,7 +13,7 @@ export function optimizeExpiryImage(image, { signal }) {
       try {
         signal.throwIfAborted();
         if (!photo.naturalWidth || !photo.naturalHeight) throw new Error("Invalid image dimensions.");
-        const scale = Math.min(1, 1600 / Math.max(photo.naturalWidth, photo.naturalHeight));
+        const scale = Math.min(1, maxDimension / Math.max(photo.naturalWidth, photo.naturalHeight));
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
         canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
@@ -23,7 +23,7 @@ export function optimizeExpiryImage(image, { signal }) {
         context.fillStyle = "#fff";
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(photo, 0, 0, canvas.width, canvas.height);
-        const optimized = canvas.toDataURL("image/jpeg", 0.88);
+        const optimized = canvas.toDataURL("image/jpeg", quality);
         signal.throwIfAborted();
         cleanup();
         resolve(optimized);

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createProductDraft, confirmProductDraft, FOOD_CATEGORIES, STORAGE_OPTIONS } from "../utils/productDraft.js";
 import "./SmartProductConfirmation.css";
 
-export default function SmartProductConfirmation({ result, busy = false, canReadAI = true, confirmedResult, onConfirm, onInvalidate, onReadAI, onScanAgain, initialQuantity }) {
+export default function SmartProductConfirmation({ retryLabel = "Re-read with AI", result, busy = false, canReadAI = true, confirmedResult, onConfirm, onInvalidate, onReadAI, onScanAgain, initialQuantity }) {
   const [draft, setDraft] = useState(() => createProductDraft({ ...result, quantity: initialQuantity ?? result.quantity ?? 1 }));
   const [editing, setEditing] = useState(result.status === "review");
   const [manual, setManual] = useState(false);
@@ -13,7 +13,7 @@ export default function SmartProductConfirmation({ result, busy = false, canRead
   const quantityText = String(draft.quantity);
   const quantityValue = quantityText.trim() === "" ? 1 : Number(quantityText);
   const quantityValid = quantityText.trim() === "" || (/^\d+$/.test(quantityText) && Number.isSafeInteger(quantityValue) && quantityValue >= 1);
-  const manualEntry = manual || result.source === "manual";
+  const manualEntry = !nonFood && (manual || result.source === "manual");
 
   const change = (field, value) => {
     // Preserve spaces while typing; normalize only when confirming.
@@ -86,14 +86,14 @@ export default function SmartProductConfirmation({ result, busy = false, canRead
         <div className="product-review__actions">
           <button className="product-review__primary" type="submit" disabled={busy || confirmed || !quantityValid}>{confirmed ? "Confirmed" : "Confirm Food"}</button>
           {!editing && <button type="button" onClick={edit} disabled={busy}>Edit Details</button>}
-          {canReadAI && <button type="button" onClick={onReadAI} disabled={busy}>Re-read with AI</button>}
+          {canReadAI && <button type="button" onClick={onReadAI} disabled={busy}>{retryLabel}</button>}
           <button type="button" onClick={onScanAgain} disabled={busy}>Scan Again</button>
         </div>
       </form>}
       {nonFood && <div className="product-review__actions">
         <button type="button" className="product-review__primary" onClick={onScanAgain} disabled={busy}>Scan Again</button>
         <button type="button" disabled={busy} onClick={() => { setManual(true); setDraft(createProductDraft({ quantity: initialQuantity ?? 1 })); setEditing(true); onInvalidate?.(); }}>Enter Manually</button>
-        {canReadAI && <button type="button" onClick={onReadAI} disabled={busy}>Re-read with AI</button>}
+        {canReadAI && <button type="button" onClick={onReadAI} disabled={busy}>{retryLabel}</button>}
       </div>}
     </section>
   );

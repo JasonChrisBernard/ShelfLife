@@ -1,0 +1,187 @@
+{
+  "date": "2026-12-07",
+  "tests": [
+    {
+      "title": "H1 initialization pause resume and reset",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H1 profiles configure thresholds and barcode never auto photographs",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H2 sharp",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H2 blurred",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H2 low texture",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H3 dark",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H3 overexposed",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H3 normal",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H3 glare",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H3 dark packaging with visible detail",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H2 invalid data rejected safely",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H4 stationary noise and moving frames",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H5 a single sharp frame cannot capture",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H5 elapsed stability at 100ms intervals",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H5 elapsed stability at 200ms intervals",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H5 elapsed stability at 300ms intervals",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H5 motion resets stability",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H5 blur resets stability",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H5 lighting resets stability",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H5 long gaps and stale timestamps reset history",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H6 callback gets original image and captures once",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H6 capture failure enters recoverable ERROR",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H7 pause cancels pending stale completion",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H7 reset cancels pending stale completion",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H7 interrupt cancels pending stale completion",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H7 dispose cancels pending stale completion",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H7 cooldown never rearms completed attempt; explicit arm respects cooldown",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H4 reset requires fresh motion baseline",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H2 local analysis performance measurement",
+      "status": "PASS",
+      "evidence": "frontend/tests/autoCapture.test.mjs"
+    },
+    {
+      "title": "H6 automatic full-resolution photo reaches existing review without API recognition",
+      "status": "PASS",
+      "evidence": "frontend/tests/e2e/autoCapture.spec.js:16"
+    },
+    {
+      "title": "H7 pause and scanner switching prevent old attempt capture",
+      "status": "PASS",
+      "evidence": "frontend/tests/e2e/autoCapture.spec.js:23"
+    },
+    {
+      "title": "H6 camera shutdown cancels automatic capture",
+      "status": "PASS",
+      "evidence": "frontend/tests/e2e/autoCapture.spec.js:30"
+    },
+    {
+      "title": "H7 closing scanner stops existing stream and removes capture controls",
+      "status": "PASS",
+      "evidence": "frontend/tests/e2e/autoCapture.spec.js:36"
+    }
+  ],
+  "benchmark": "H benchmark 160x90: median=0.215ms p95=0.244ms",
+  "frontend": {
+    "pass": 244,
+    "fail": 0
+  },
+  "backend": {
+    "pass": 101,
+    "fail": 0
+  },
+  "browser": {
+    "startTime": "2026-12-06T18:38:54.044Z",
+    "duration": 58897.145,
+    "expected": 83,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

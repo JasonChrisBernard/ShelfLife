@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import AutoCaptureDiagnostic from "../components/AutoCaptureDiagnostic.jsx";
+import { cameraFailureMessage } from "../utils/camera/cameraFailure.js";
+import { readAutoScan, saveAutoScan, friendlyScanError, barcodeDetectionAge } from "../utils/camera/scannerExperience.js";
+import "./ScannerExperience.css";
+import AutomaticScanner from "../components/AutomaticScanner.jsx";
+import { createScanAttempt, createBarcodeConsensus } from "../utils/camera/scanAttempt.js";
+import { lookupCatalogueProduct } from "../services/productCatalogueService.js";
 import useFoodDraft from "../hooks/useFoodDraft.js";
 import FoodDraftSummary from "../components/FoodDraftSummary";
 import FoodDraftEditor from "../components/FoodDraftEditor";
@@ -52,7 +59,19 @@ function ScanFood() {
   // ===================================
 
   const videoRef = useRef(null);
+  const [autoAttempt] = useState(createScanAttempt);
+  const [barcodeConsensus] = useState(createBarcodeConsensus);
+  const [autoPaused, setAutoPaused] = useState(false);
+  const diagnosticMode = import.meta.env.DEV && new URLSearchParams(window.location.search).get("autoCapture") === "1";
+  const manualTestMode = import.meta.env.DEV && new URLSearchParams(window.location.search).get("manualScan") === "1";
+  const customerFlow = !diagnosticMode && !manualTestMode;
+  const [autoEnabled, setAutoEnabled] = useState(readAutoScan);
+  const autoEnabledRef = useRef(autoEnabled);
+  const automatic = customerFlow && autoEnabled;
+  const automaticDetectionRef = useRef(null);
   const canvasRef = useRef(null);
+  const uploadPickerOpen = useRef(false);
+  const resultPanel = useRef(null);
   const streamRef = useRef(null);
   const activeScanRef = useRef(null);
   const productAbortRef = useRef(null);
@@ -145,8 +164,9 @@ function ScanFood() {
   // ===================================
 
   const handleBarcodeDetection = useCallback(detection => {
+    automaticDetectionRef.current?.(detection);
     clearTimeout(barcodeFreshnessTimerRef.current);
-    const age = Number.isFinite(detection?.capturedAt) ? performance.now() - detection.capturedAt : Infinity;
+    const age = Number.isFinite(detection?.capturedAt) ? barcodeDetectionAge(detection) : Infinity;
     if (age < 0 || age > DETECTION_MAX_AGE) { setLiveBarcodeDetection(null); return; }
     setLiveBarcodeDetection(detection);
     barcodeFreshnessTimerRef.current = setTimeout(() => {
@@ -159,7 +179,7 @@ function ScanFood() {
     liveBarcodeDetection?.found === true &&
     liveBarcodeDetection?.verified === true &&
     liveBarcodeDetection?.boxes?.length === 1 &&
-    Boolean(liveBarcodeDetection?.frameImage) &&
+    (customerFlow || Boolean(liveBarcodeDetection?.frameImage)) &&
     Number.isFinite(liveBarcodeDetection?.capturedAt) &&
     isValidGTIN(liveBarcodeDetection?.barcode);
 
@@ -190,6 +210,11 @@ function ScanFood() {
   useEffect(() => {
     let cancelled = false;
     let currentStream = null;
+    const ended = () => {
+      if (cancelled) return;
+      setCameraError("Camera disconnected. Reconnect it and choose Try Again, or enter details manually.");
+      setCameraReady(false);
+    };
 
     const openCamera = async () => {
       setCameraError("");
@@ -197,6 +222,10 @@ function ScanFood() {
       setLiveBarcodeDetection(null);
 
       try {
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+          setCameraError(cameraFailureMessage(null, window.isSecureContext, false));
+          return;
+        }
         const stream =
           await navigator.mediaDevices.getUserMedia({
             video: {
@@ -223,6 +252,7 @@ function ScanFood() {
         }
 
         currentStream = stream;
+        stream.getVideoTracks().forEach(track => track.addEventListener("ended", ended));
         streamRef.current = stream;
 
         const video = videoRef.current;
@@ -236,6 +266,7 @@ function ScanFood() {
         await video.play();
 
         if (!cancelled) {
+          if (stream.getVideoTracks().some(track => track.readyState === "ended")) { ended(); return; }
           setCameraReady(true);
 
           console.log(
@@ -258,18 +289,18 @@ function ScanFood() {
 
         console.error("Camera error:", error);
 
-        setCameraError(
-          "Camera access failed. Please allow camera permission."
-        );
+        setCameraError(cameraFailureMessage(error));
 
         setCameraReady(false);
       }
     };
 
-    openCamera();
+    // Strict Mode discards the first setup before requesting permission.
+    queueMicrotask(() => { if (!cancelled) void openCamera(); });
 
     return () => {
       cancelled = true;
+      currentStream?.getVideoTracks().forEach(track => track.removeEventListener("ended", ended));
 
       currentStream?.getTracks().forEach(
         (track) => track.stop()
@@ -302,6 +333,8 @@ function ScanFood() {
   // ===================================
 
   const clearScan = () => {
+    uploadPickerOpen.current = false;
+    autoAttempt.reset(); barcodeConsensus.reset(); setAutoPaused(false);
     productAbortRef.current?.abort();
     clearPreview();
     setCapturedImage(null);
@@ -450,7 +483,8 @@ function ScanFood() {
   };
 
   const handleClose = () => {
-    if (barcodeLookupBusy || registrationLocked) return;
+    if (registrationLocked) return;
+    autoAttempt.cancel();
     productAbortRef.current?.abort();
     activeScanRef.current?.controller?.abort();
 
@@ -484,7 +518,7 @@ function ScanFood() {
 
     const detectionFresh =
       Number.isFinite(detection?.capturedAt) &&
-      performance.now() - detection.capturedAt
+      barcodeDetectionAge(detection)
         <= DETECTION_MAX_AGE;
 
     const verified =
@@ -577,6 +611,7 @@ function ScanFood() {
     }
 
     setCapturedImage(image);
+    if (customerFlow) void runBarcodeAI(image, box);
   };
 
 
@@ -617,7 +652,7 @@ function ScanFood() {
       setExpiryRevision(n => n + 1);
     } catch (error) {
       if (!isCurrent()) return;
-      setAnalysisError(error.message || "Could not recognize dates.");
+      setAnalysisError(friendlyScanError(error, "expiry"));
       setExpiryResult(previous => previous || { found: false, status: "review", source: "manual",
         reason: "AI recognition failed. Enter the date manually." });
       setExpiryRevision(n => n + 1);
@@ -628,6 +663,21 @@ function ScanFood() {
 
   const capturePhoto = () => {
     if (registrationLocked) return;
+    if (customerFlow) {
+      if (!cameraReady || cameraError || activeScanRef.current || !canContinueDraft) return;
+      if (selectedMode === "barcode") {
+        const age = barcodeDetectionAge(liveBarcodeDetection);
+        if (barcodeReady && age >= 0 && age <= DETECTION_MAX_AGE) void acceptBarcode(liveBarcodeDetection.barcode, "quagga2");
+        return;
+      }
+      const token = autoAttempt.claim();
+      if (!token) return;
+      const frame = captureExpiryPhoto(videoRef.current, Infinity);
+      if (!frame?.frameImage) { autoAttempt.reset(); setAnalysisError("Could not capture. Try again."); return; }
+      setCapturedImage(frame.frameImage); setScanImage(null);
+      void handleUsePhoto(frame.frameImage, token);
+      return;
+    }
     if (selectedMode === "expiry") { captureSmartExpiry(); return; }
     if (selectedMode === "barcode") {
       captureBarcode(false);
@@ -747,9 +797,10 @@ function ScanFood() {
   // GEMINI BARCODE RECOGNITION
   // ===================================
 
-  const runBarcodeAI = async () => {
+  const runBarcodeAI = async (providedImage, providedBox) => {
+    const image = typeof providedImage === "string" ? providedImage : capturedImage;
     if (
-      !capturedImage ||
+      !image ||
       activeScanRef.current
     ) {
       return;
@@ -770,8 +821,8 @@ function ScanFood() {
 
     try {
       const result = await readBarcodeWithAI(
-        barcodeEvidence?.image || capturedImage,
-        barcodeEvidence?.box || null,
+        image,
+        typeof providedImage === "string" ? providedBox : barcodeEvidence?.box || null,
         controller.signal
       );
 
@@ -781,7 +832,13 @@ function ScanFood() {
       // DISPLAY NEW BARCODE
       // REQUIRE CUSTOMER CONFIRMATION AGAIN
 
-      setBarcodeResult(result);
+      if (customerFlow && result.found && isValidGTIN(result.barcode)) {
+        let lookup;
+        try { lookup = await lookupCatalogueProduct(result.barcode, { signal: controller.signal }); }
+        catch (error) { lookup = { status: "unavailable", error: friendlyScanError(error, "barcode") }; }
+        if (!isCurrent()) return;
+        setBarcodeResult({ ...result, lookup });
+      } else setBarcodeResult(result);
 
       setCapturedBarcode(null);
 
@@ -803,8 +860,7 @@ function ScanFood() {
       );
 
       setAnalysisError(
-        error.message ||
-        "Could not recognize barcode. Please enter it manually."
+        friendlyScanError(error, "barcode")
       );
 
 
@@ -828,9 +884,10 @@ function ScanFood() {
   // USE PHOTO
   // ===================================
 
-  const handleUsePhoto = async () => {
+  const handleUsePhoto = async (providedImage, attemptToken) => {
+    const image = typeof providedImage === "string" ? providedImage : capturedImage;
     if (
-      !capturedImage ||
+      !image ||
       activeScanRef.current
     ) {
       return;
@@ -838,21 +895,21 @@ function ScanFood() {
 
 
     if (selectedMode === "expiry") {
-      const controller = new AbortController();
-      const token = { controller };
+      const controller = attemptToken?.controller || new AbortController();
+      const token = attemptToken || { controller };
       activeScanRef.current = token;
       const isCurrent = () => activeScanRef.current === token;
       setAnalyzing(true);
       setAnalysisError("");
       setConfirmedExpiry(null);
       try {
-        const result = await recognizeSmartExpiryPhoto(capturedImage, { signal: controller.signal });
+        const result = await recognizeSmartExpiryPhoto(image, { signal: controller.signal });
         if (!isCurrent()) return;
         setExpiryResult(result);
         setExpiryRevision(current => current + 1);
       } catch (error) {
         if (!isCurrent()) return;
-        setAnalysisError(error.message || "Could not recognize dates.");
+        setAnalysisError(friendlyScanError(error, "expiry"));
         setExpiryResult({ found: false, status: "review", source: "manual",
           reason: "Could not confirm expiry date. Retry with AI or enter manually." });
         setExpiryRevision(current => current + 1);
@@ -915,7 +972,7 @@ function ScanFood() {
     // PRODUCT AND EXPIRY RECOGNITION
     // =================================
 
-    const scanToken = { controller: new AbortController() };
+    const scanToken = attemptToken || { controller: new AbortController() };
 
     activeScanRef.current = scanToken;
 
@@ -942,8 +999,9 @@ function ScanFood() {
         productAbortRef.current = productAbort;
         setConfirmedProduct(null);
         try {
-          const result = await recognizeSmartProductPhoto(scanImage || capturedImage, {
+          const result = await recognizeSmartProductPhoto(attemptToken ? image : scanImage || image, {
             signal: productAbort.signal,
+            prepare: customerFlow || Boolean(attemptToken),
           });
           if (!isCurrent() || productAbort.signal.aborted) return;
           setProductResult(result);
@@ -953,7 +1011,7 @@ function ScanFood() {
           setProductResult({
             status: "review", recognized: false, foodType: "unknown",
             productName: "", alternatives: [], source: "manual",
-            notes: error.message || "Enter food details manually.",
+            notes: friendlyScanError(error),
           });
           setProductRevision(value => value + 1);
         } finally {
@@ -971,8 +1029,7 @@ function ScanFood() {
       if (!isCurrent()) return;
 
       setAnalysisError(
-        error.message ||
-        "Could not analyze image"
+        friendlyScanError(error)
       );
 
     } finally {
@@ -998,7 +1055,7 @@ function ScanFood() {
       .trim()
       .replace(/\s/g, "");
 
-    if (!isValidGTIN(barcode)) {
+    if (!isValidGTIN(barcode) || /^0+$/.test(barcode)) {
       setManualError(
         "Invalid barcode. Check the number and try again."
       );
@@ -1006,6 +1063,11 @@ function ScanFood() {
       return;
     }
 
+    if (customerFlow) {
+      setManualError(""); setManualEntryOpen(false);
+      void acceptBarcode(barcode, "manual");
+      return;
+    }
     setManualError("");
 
     setAnalysisError("");
@@ -1038,13 +1100,133 @@ function ScanFood() {
   // SCANNER HELP TEXT
   // ===================================
 
+  const autoAvailable = automatic && cameraReady && !cameraError && !autoPaused && !document.hidden &&
+    canContinueDraft && !capturedImage && !hasRecognitionResult && !hasBarcode && !manualEntryOpen && !savedFood && !analysisError;
+
+  const acceptAutomaticPhoto = ({ frameImage }) => {
+    if (uploadPickerOpen.current || !autoEnabledRef.current || !autoAvailable || document.hidden || activeScanRef.current || !frameImage) return;
+    const token = autoAttempt.claim();
+    if (!token) return;
+    setCapturedImage(frameImage); setScanImage(null);
+    void handleUsePhoto(frameImage, token);
+  };
+
+  const acceptBarcode = async (barcode, source) => {
+    if (activeScanRef.current || registrationLocked || !isValidGTIN(barcode)) return;
+    const token = autoAttempt.claim();
+    if (!token) return;
+    activeScanRef.current = token;
+    setAnalyzing(true); setAnalysisError("");
+    try {
+      const lookup = await lookupCatalogueProduct(barcode, { signal: token.controller.signal });
+      if (!autoAttempt.current(token) || activeScanRef.current !== token) return;
+      setBarcodeResult({ found: true, barcode, source, lookup });
+      setBarcodeRevision(n => n + 1);
+    } catch (error) {
+      if (!autoAttempt.current(token) || activeScanRef.current !== token) return;
+      setBarcodeResult({ found: true, barcode, source, lookup: { status: "unavailable", error: friendlyScanError(error, "barcode") } });
+      setBarcodeRevision(n => n + 1);
+    } finally {
+      if (activeScanRef.current === token) { activeScanRef.current = null; setAnalyzing(false); }
+    }
+  };
+  useEffect(() => {
+    automaticDetectionRef.current = detection => {
+      if (!autoEnabledRef.current || !autoAvailable || document.hidden || selectedMode !== "barcode" || activeScanRef.current) { barcodeConsensus.reset(); return; }
+      if (barcodeConsensus.accept(detection, performance.now())) void acceptBarcode(detection.barcode, "quagga2");
+    };
+  });
+  const toggleAutoScan = () => {
+    if (!canContinueDraft || activeScanRef.current) return;
+    const next = !autoEnabledRef.current;
+    autoEnabledRef.current = next; setAutoEnabled(next); saveAutoScan(next);
+    barcodeConsensus.reset();
+    // Review retains its attempt lock. Idle changes invalidate queued captures synchronously.
+    if (!capturedImage && !hasRecognitionResult && !hasBarcode) autoAttempt.reset();
+  };
+
+  useEffect(() => {
+    if (!customerFlow) return;
+    autoAttempt.reset();
+    return () => { autoAttempt.cancel(); barcodeConsensus.reset(); };
+  }, [customerFlow, autoAttempt, barcodeConsensus]);
+
+  useEffect(() => {
+    if (!customerFlow) return;
+    const video = videoRef.current;
+    const pause = () => {
+      autoAttempt.cancel(); barcodeConsensus.reset();
+      activeScanRef.current?.controller?.abort(); activeScanRef.current = null;
+      productAbortRef.current?.abort();
+      setAnalyzing(false); setAutoPaused(true);
+    };
+    const hidden = () => { if (document.hidden) pause(); };
+    window.addEventListener("pagehide", pause);
+    document.addEventListener("visibilitychange", hidden);
+    video?.addEventListener("pause", pause);
+    video?.addEventListener("ended", pause);
+    const tracks = video?.srcObject?.getVideoTracks() || [];
+    tracks.forEach(track => track.addEventListener("ended", pause));
+    return () => {
+      window.removeEventListener("pagehide", pause);
+      document.removeEventListener("visibilitychange", hidden);
+      video?.removeEventListener("pause", pause); video?.removeEventListener("ended", pause);
+      tracks.forEach(track => track.removeEventListener("ended", pause));
+    };
+  }, [customerFlow, autoAttempt, barcodeConsensus, cameraReady]);
+
+  useEffect(() => {
+    if (!customerFlow || analyzing || !(hasRecognitionResult || hasBarcode)) return;
+    const heading = resultPanel.current?.querySelector("section h2, section h3");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: false });
+    }
+  }, [customerFlow, analyzing, hasRecognitionResult, hasBarcode]);
+
+  const analyzeUpload = event => {
+    uploadPickerOpen.current = false;
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || activeScanRef.current || !canContinueDraft || capturedImage || hasRecognitionResult) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || !file.size || file.size > 10 * 1024 * 1024) {
+      setAnalysisError("Choose a JPEG, PNG or WebP photo up to 10 MB.");
+      return;
+    }
+    // An explicit upload is a fresh attempt, including when camera access was interrupted.
+    autoAttempt.reset();
+    const token = autoAttempt.claim();
+    activeScanRef.current = token;
+    setAnalyzing(true);
+    setAnalysisError("");
+    const reader = new FileReader();
+    const cancel = () => reader.abort();
+    token.controller.signal.addEventListener("abort", cancel, { once: true });
+    reader.onloadend = () => {
+      token.controller.signal.removeEventListener("abort", cancel);
+      if (!autoAttempt.current(token) || activeScanRef.current !== token) return;
+      activeScanRef.current = null;
+      if (typeof reader.result !== "string" || reader.error) {
+        autoAttempt.reset();
+        setAnalyzing(false);
+        setAnalysisError("Could not open that photo. Choose another image.");
+        return;
+      }
+      setCapturedImage(reader.result);
+      setScanImage(null);
+      void handleUsePhoto(reader.result, token);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const getHelpText = () => {
+    if (automatic && analyzing) return selectedMode === "barcode" ? "Finding product…" : selectedMode === "expiry" ? "Reading dates…" : "Analyzing product…";
     if (selectedMode === "expiry") {
-      return "Place both printed manufacturing and expiry dates near the centre of the camera before capturing.";
+      return "Place both printed manufacturing and expiry dates near the centre of the camera.";
     }
 
     if (selectedMode === "barcode") {
-      return barcodeReady
+      return automatic ? "Point at the barcode and hold steady." : barcodeReady
         ? "Barcode verified. Tap the green capture button."
         : "Point at the barcode or use Scan with AI.";
     }
@@ -1073,7 +1255,7 @@ function ScanFood() {
   // ===================================
 
   return (
-    <main className="scan-page">
+    <main className={`scan-page${customerFlow ? " scanner-experience" : ""}`}>
 
 
       {/* TOP BAR */}
@@ -1083,11 +1265,11 @@ function ScanFood() {
         <button
           className="scan-close-button"
           onClick={handleClose}
-          disabled={barcodeLookupBusy || registrationLocked}
+          disabled={registrationLocked}
           type="button"
           aria-label="Close scanner"
         >
-          âœ•
+          ×
         </button>
 
         <h1>Add Food</h1>
@@ -1096,6 +1278,14 @@ function ScanFood() {
 
       </div>
 
+
+      {customerFlow && <div className="scanner-toolbar">
+        <AddFoodScanner selectedMode={selectedMode} onSelectMode={handleModeChange} disabled={!canContinueDraft} />
+        <button type="button" role="switch" aria-checked={autoEnabled} aria-label="Auto Scan"
+          className="scanner-auto-switch" disabled={!canContinueDraft} onClick={toggleAutoScan}>
+          <span>Auto Scan <strong>{autoEnabled ? "ON" : "OFF"}</strong></span><span aria-hidden="true" className="scanner-switch-track" />
+        </button>
+      </div>}
 
       {/* CAMERA AREA */}
 
@@ -1138,9 +1328,10 @@ function ScanFood() {
             !capturedImage &&
             !hasBarcode &&
             !analyzing &&
-            !manualEntryOpen && !registrationLocked
+            !manualEntryOpen && !registrationLocked && !autoPaused && !editingFoodDraft && !savedFood
           }
           mirrored={cameraFacing === "user"}
+          showStatus={!customerFlow}
           onDetectionChange={handleBarcodeDetection}
         />
 
@@ -1150,7 +1341,7 @@ function ScanFood() {
           <img
             src={capturedImage}
             alt="Captured food"
-            className="captured-image"
+            className="captured-image scanner-capture-feedback"
           />
         )}
 
@@ -1164,11 +1355,7 @@ function ScanFood() {
           >
             <div className="scanner-spinner" />
 
-            <p>
-              {selectedMode === "barcode"
-                ? "Reading barcode with AI..."
-                : "Analyzing image..."}
-            </p>
+            <p>{selectedMode === "barcode" ? "Finding product…" : selectedMode === "expiry" ? "Reading expiry dates…" : "Analyzing product…"}</p>
           </div>
         )}
 
@@ -1186,7 +1373,7 @@ function ScanFood() {
               type="button"
               aria-label="Switch camera"
             >
-              ðŸ”„
+              ↻
             </button>
           )}
 
@@ -1202,9 +1389,8 @@ function ScanFood() {
 
             <button
               type="button"
-              onClick={() =>
-                setCameraRetry((current) => current + 1)
-              }
+              disabled={!canContinueDraft}
+              onClick={() => { setAutoPaused(false); setCameraRetry(current => current + 1); }}
             >
               Try Again
             </button>
@@ -1218,7 +1404,7 @@ function ScanFood() {
         {!cameraReady &&
           !cameraError &&
           !capturedImage && (
-            <div className="camera-loading">
+            <div className="camera-loading" role="status">
               Starting camera...
             </div>
           )}
@@ -1238,7 +1424,7 @@ function ScanFood() {
               {!capturedImage && (
                 <div className="scanner-mode-title">
 
-                  <span>ðŸ“·</span>
+                  <span aria-hidden="true">◎</span>
 
                   <h2>
                     {selectedMode === "expiry"
@@ -1263,9 +1449,20 @@ function ScanFood() {
       />
 
 
+      {customerFlow && <div className="scanner-guidance-area">
+        {autoAvailable && selectedMode !== "barcode" ? <AutomaticScanner key={`${selectedMode}-${cameraFacing}`}
+          videoRef={videoRef} mode={selectedMode} cameraFacing={cameraFacing} onCapture={acceptAutomaticPhoto} />
+          : !analyzing && !capturedImage && !hasRecognitionResult && !hasBarcode && !cameraError && cameraReady && <p role="status">
+            {autoPaused ? "Scanning paused." : editingFoodDraft ? "Scanning paused while you edit." : selectedMode === "barcode"
+              ? barcodeReady ? "Barcode detected. Use it when ready." : "Position the barcode inside the scanning area."
+              : `Auto Scan is off. Position the ${selectedMode === "expiry" ? "printed dates" : "product"} and press the shutter.`}
+          </p>}
+        {autoPaused && <button type="button" disabled={!canContinueDraft} onClick={handleRetake}>Resume scanning</button>}
+      </div>}
+
       {/* BOTTOM PANEL */}
 
-      <div className="scanner-bottom-panel">
+      <div className="scanner-bottom-panel" ref={resultPanel}>
 
         {/* =================================== */}
           {/* PRODUCT RECOGNITION RESULT */}
@@ -1275,6 +1472,7 @@ function ScanFood() {
 
             <SmartProductConfirmation
               key={productRevision}
+              retryLabel={customerFlow ? "Retry Analysis" : undefined}
               result={productResult}
               busy={analyzing}
               confirmedResult={confirmedProduct}
@@ -1297,6 +1495,7 @@ function ScanFood() {
 
             <SmartExpiryConfirmation
               key={expiryRevision}
+              retryLabel={customerFlow ? "Retry Analysis" : undefined}
               result={expiryResult}
               canReadAI={Boolean(capturedImage)}
               busy={analyzing}
@@ -1314,11 +1513,11 @@ function ScanFood() {
         {!capturedImage && !hasBarcode && !hasRecognitionResult && (
           <>
 
-            <AddFoodScanner
+            {!customerFlow && <AddFoodScanner
               selectedMode={selectedMode}
               onSelectMode={handleModeChange}
               disabled={!canContinueDraft}
-            />
+            />}
 
 
             {/* GREEN CAPTURE BUTTON */}
@@ -1331,7 +1530,7 @@ function ScanFood() {
                 Boolean(cameraError) ||
                 analyzing ||
                 manualEntryOpen ||
-                registrationLocked ||
+                !canContinueDraft ||
                 (
                   selectedMode === "barcode" &&
                   !barcodeReady
@@ -1349,7 +1548,7 @@ function ScanFood() {
                     : 1,
               }}
               type="button"
-              aria-label="Capture image"
+              aria-label={customerFlow && selectedMode === "barcode" ? "Use detected barcode" : "Capture image"}
             >
               <span
                 style={{
@@ -1361,7 +1560,7 @@ function ScanFood() {
             </button>
 
 
-            <p
+            {!customerFlow && <p
               className="scanner-help-text"
               style={{
                 color: greenCapture
@@ -1370,7 +1569,7 @@ function ScanFood() {
               }}
             >
               {getHelpText()}
-            </p>
+            </p>}
 
 
             {selectedMode === "expiry" && !analyzing && (
@@ -1410,6 +1609,13 @@ function ScanFood() {
         )}
 
 
+        {customerFlow && selectedMode !== "barcode" && !capturedImage && !hasRecognitionResult && !analyzing && !savedFood && (
+          <label className="scanner-upload">Analyze a photo from your device
+            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={!canContinueDraft}
+              onClick={() => { uploadPickerOpen.current = true; }}
+              onCancel={() => { uploadPickerOpen.current = false; }} onChange={analyzeUpload} />
+          </label>
+        )}
         {selectedMode === "product" && !hasProductResult && !analyzing && (
           <button
             type="button"
@@ -1432,7 +1638,7 @@ function ScanFood() {
 
         {/* PHOTO PREVIEW CONTROLS */}
 
-        {capturedImage && !hasBarcode && !hasRecognitionResult && (
+        {capturedImage && !hasBarcode && !hasRecognitionResult && !analyzing && (
           <div className="capture-actions">
 
             <button
@@ -1454,8 +1660,8 @@ function ScanFood() {
                 ? "Analyzing..."
                 : selectedMode === "barcode" &&
                     !capturedBarcode?.found
-                  ? "Use Photo â€” AI"
-                  : "Use Photo"}
+                  ? (customerFlow ? "Retry Analysis" : "Use Photo — AI")
+                  : (customerFlow ? "Retry Analysis" : "Use Photo")}
             </button>
 
           </div>
@@ -1484,6 +1690,7 @@ function ScanFood() {
               key={
                 `${barcodeResult.source}-${barcodeResult.barcode}-${barcodeRevision}`
               }
+              streamlined={customerFlow}
               barcodeResult={barcodeResult}
               initialQuantity={foodDraft.quantity}
               onScanAgain={handleRetake}
@@ -1639,6 +1846,12 @@ function ScanFood() {
             disabled={!canContinueDraft} onClick={handleEditFoodDraft}>
             Enter Food Details Manually
           </button>
+        )}
+
+        {diagnosticMode &&
+          selectedMode !== "barcode" && cameraReady && !cameraError && !capturedImage && !hasRecognitionResult && !manualEntryOpen && canContinueDraft && !hasFoodDraft && (
+          <AutoCaptureDiagnostic key={`${selectedMode}-${cameraFacing}`} videoRef={videoRef} mode={selectedMode} cameraFacing={cameraFacing} enabled
+            onCapture={({ frameImage }) => { setScanImage(null); setAnalysisError(""); setCapturedImage(frameImage); }} />
         )}
 
         {/* PRIVACY INFORMATION */}

@@ -1,0 +1,297 @@
+{
+  "date": "2026-12-07",
+  "metrics": {
+    "frontend": {
+      "passed": 256,
+      "failed": 0,
+      "skipped": 0
+    },
+    "backend": {
+      "passed": 101,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "passed": 105,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0
+    }
+  },
+  "tests": [
+    {
+      "title": "H8 H9 H11 one synchronous claim prevents manual automatic and rerender duplicates",
+      "status": "PASS",
+      "evidence": "frontend/tests/scanAttempt.test.mjs"
+    },
+    {
+      "title": "H lifecycle reset aborts old requests and suppresses late results",
+      "status": "PASS",
+      "evidence": "frontend/tests/scanAttempt.test.mjs"
+    },
+    {
+      "title": "H lifecycle cancel aborts old requests and suppresses late results",
+      "status": "PASS",
+      "evidence": "frontend/tests/scanAttempt.test.mjs"
+    },
+    {
+      "title": "H12 two distinct fresh matching frames preserve leading zeros",
+      "status": "PASS",
+      "evidence": "frontend/tests/scanAttempt.test.mjs"
+    },
+    {
+      "title": "H12 rejects invalid detections",
+      "status": "PASS",
+      "evidence": "frontend/tests/scanAttempt.test.mjs"
+    },
+    {
+      "title": "H12 rejects future detections",
+      "status": "PASS",
+      "evidence": "frontend/tests/scanAttempt.test.mjs"
+    },
+    {
+      "title": "H12 rejects stale detections",
+      "status": "PASS",
+      "evidence": "frontend/tests/scanAttempt.test.mjs"
+    },
+    {
+      "title": "H12 rejects unverified detections",
+      "status": "PASS",
+      "evidence": "frontend/tests/scanAttempt.test.mjs"
+    },
+    {
+      "title": "H12 rejects multiple detections",
+      "status": "PASS",
+      "evidence": "frontend/tests/scanAttempt.test.mjs"
+    },
+    {
+      "title": "H12 rejects missing detections",
+      "status": "PASS",
+      "evidence": "frontend/tests/scanAttempt.test.mjs"
+    },
+    {
+      "title": "H12 duplicate timestamp inconsistent code and long gaps cannot establish consensus",
+      "status": "PASS",
+      "evidence": "frontend/tests/scanAttempt.test.mjs"
+    },
+    {
+      "title": "H8 ready-to-capture orchestration timing and exactly one dispatch",
+      "status": "PASS",
+      "evidence": "frontend/tests/scanAttempt.test.mjs"
+    },
+    {
+      "title": "H8 H9 automatic product uses one request and confirms into shared draft",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:59",
+      "status": "PASS",
+      "durationMs": 2511,
+      "measurements": [
+        "H8 product synthetic camera to review 1385ms; requests=1\n",
+        "H timing [{\"captureEncodingMs\":2.4000000059604645},{\"captureToRequestMs\":64.19999998807907}]\n"
+      ]
+    },
+    {
+      "title": "H9 automatic non-food result stays in existing review",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:68",
+      "status": "PASS",
+      "durationMs": 2351,
+      "measurements": []
+    },
+    {
+      "title": "H9 failure does not loop and Scan Again makes one intentional new attempt",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:72",
+      "status": "PASS",
+      "durationMs": 3626,
+      "measurements": []
+    },
+    {
+      "title": "H9 product Edit Details remains available after automatic recognition",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:78",
+      "status": "PASS",
+      "durationMs": 2376,
+      "measurements": []
+    },
+    {
+      "title": "H10 H11 automatic dates preserve product and quantity and accept manual correction",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:84",
+      "status": "PASS",
+      "durationMs": 4476,
+      "measurements": []
+    },
+    {
+      "title": "H11 failed dates allow optional blank confirmation without automatic retries",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:96",
+      "status": "PASS",
+      "durationMs": 3327,
+      "measurements": []
+    },
+    {
+      "title": "H12 H13 samaposha matching decoded events automatically look up once",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:102",
+      "status": "PASS",
+      "durationMs": 3085,
+      "measurements": [
+        "H13 samaposha injected detection to review 841ms; requests=1\n",
+        "H timing [{\"detectionToLookupMs\":0.5}]\n"
+      ]
+    },
+    {
+      "title": "H12 H13 ham matching decoded events automatically look up once",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:102",
+      "status": "PASS",
+      "durationMs": 2763,
+      "measurements": [
+        "H13 ham injected detection to review 847ms; requests=1\n",
+        "H timing [{\"detectionToLookupMs\":0.800000011920929}]\n"
+      ]
+    },
+    {
+      "title": "H13 unknown handoff preserves barcode and quantity for automatic Gemini",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:112",
+      "status": "PASS",
+      "durationMs": 4344,
+      "measurements": []
+    },
+    {
+      "title": "H13 unavailable catalogue is not unknown and retries only by user action",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:119",
+      "status": "PASS",
+      "durationMs": 2823,
+      "measurements": []
+    },
+    {
+      "title": "H13 Scan Again intentionally rearms barcode lookup",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:124",
+      "status": "PASS",
+      "durationMs": 3096,
+      "measurements": []
+    },
+    {
+      "title": "H lifecycle background cancels delayed product and ignores its stale result",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:129",
+      "status": "PASS",
+      "durationMs": 3740,
+      "measurements": []
+    },
+    {
+      "title": "H lifecycle manual shutter wins without racing automatic capture",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:137",
+      "status": "PASS",
+      "durationMs": 2308,
+      "measurements": []
+    },
+    {
+      "title": "H lifecycle rapid mode switches cancel old capture windows",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:143",
+      "status": "PASS",
+      "durationMs": 3095,
+      "measurements": []
+    },
+    {
+      "title": "H11 invalid chronology blocks confirmation and intentional reread retries dates",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:148",
+      "status": "PASS",
+      "durationMs": 3729,
+      "measurements": []
+    },
+    {
+      "title": "H13 unknown barcode keeps previously confirmed dates",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:156",
+      "status": "PASS",
+      "durationMs": 6050,
+      "measurements": []
+    },
+    {
+      "title": "H lifecycle background cancels delayed lookup and new food cannot receive old result",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:164",
+      "status": "PASS",
+      "durationMs": 3969,
+      "measurements": []
+    },
+    {
+      "title": "H lifecycle camera switch restarts history and only final stable camera captures",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:174",
+      "status": "PASS",
+      "durationMs": 2351,
+      "measurements": []
+    },
+    {
+      "title": "H lifecycle close aborts delayed recognition and prevents stale review",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:180",
+      "status": "PASS",
+      "durationMs": 2776,
+      "measurements": []
+    },
+    {
+      "title": "H automatic review saves only at final registration and stays paused while saving",
+      "evidence": "frontend/tests/e2e/automaticScanners.spec.js:186",
+      "status": "PASS",
+      "durationMs": 2544,
+      "measurements": []
+    },
+    {
+      "title": "H12 optical Quagga2 samaposha synthetic video automatically reaches catalogue",
+      "evidence": "frontend/tests/e2e/opticalBarcode.spec.js:11",
+      "status": "PASS",
+      "durationMs": 1810,
+      "measurements": []
+    },
+    {
+      "title": "H12 optical Quagga2 ham synthetic video automatically reaches catalogue",
+      "evidence": "frontend/tests/e2e/opticalBarcode.spec.js:11",
+      "status": "PASS",
+      "durationMs": 1842,
+      "measurements": []
+    }
+  ],
+  "newTests": {
+    "passed": 34,
+    "failed": 0,
+    "blocked": 0,
+    "pending": 0
+  },
+  "benchmarks": [
+    "# H benchmark 160x90: median=0.353ms p95=0.476ms",
+    "# H8 ready-to-capture dispatch 0.013ms (pure engine; excludes JPEG encoding)"
+  ],
+  "timings": [
+    {
+      "test": "H8 H9 automatic product uses one request and confirms into shared draft",
+      "measurement": "H8 product synthetic camera to review 1385ms; requests=1"
+    },
+    {
+      "test": "H8 H9 automatic product uses one request and confirms into shared draft",
+      "measurement": "H timing [{\"captureEncodingMs\":2.4000000059604645},{\"captureToRequestMs\":64.19999998807907}]"
+    },
+    {
+      "test": "H12 H13 samaposha matching decoded events automatically look up once",
+      "measurement": "H13 samaposha injected detection to review 841ms; requests=1"
+    },
+    {
+      "test": "H12 H13 samaposha matching decoded events automatically look up once",
+      "measurement": "H timing [{\"detectionToLookupMs\":0.5}]"
+    },
+    {
+      "test": "H12 H13 ham matching decoded events automatically look up once",
+      "measurement": "H13 ham injected detection to review 847ms; requests=1"
+    },
+    {
+      "test": "H12 H13 ham matching decoded events automatically look up once",
+      "measurement": "H timing [{\"detectionToLookupMs\":0.800000011920929}]"
+    }
+  ],
+  "browserStartUTC": "2026-12-07T09:58:06.744Z",
+  "sources": [
+    {
+      "path": ".qa-results/h8-frontend.tap",
+      "sha256": "dc40d4a0581e19b0a779f11a4643bd3aaf8ae8faa8aaebd01e06c8ac5aa724d8"
+    },
+    {
+      "path": ".qa-results/h8-backend.tap",
+      "sha256": "ae24367c034711c05c58d341b6ddcfaa632faaa8e66cdd6fc2a7dbeaa6f0d491"
+    },
+    {
+      "path": "frontend/test-results/phase-g.json",
+      "sha256": "70c9bbdcb79f959691f6623775ac77bb900781a9e10b40268d60d9c1f8d5d8b1"
+    }
+  ]
+}

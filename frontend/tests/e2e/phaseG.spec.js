@@ -92,7 +92,7 @@ test.beforeEach(async ({ page }) => {
     }
     return route.fulfill({ status: 501, json: { message: `Unmocked QA request: ${path}` } });
   });
-  await page.goto("/scan");
+  await page.goto("/scan?manualScan=1");
   await expect(page.getByRole("button", { name: "Capture image", exact: true })).toBeEnabled();
 });
 

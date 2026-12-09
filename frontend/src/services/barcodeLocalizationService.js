@@ -43,6 +43,8 @@ const captureVideoFrame = (video) => {
   if (
     !video ||
     video.readyState < 2 ||
+    video.paused || video.ended ||
+    video.srcObject?.getVideoTracks().some(track => track.readyState !== "live") ||
     !video.videoWidth ||
     !video.videoHeight
   ) {
@@ -69,8 +71,8 @@ const captureVideoFrame = (video) => {
     video.videoHeight * scale
   );
 
-  captureCanvas.width = width;
-  captureCanvas.height = height;
+  if (captureCanvas.width !== width) captureCanvas.width = width;
+  if (captureCanvas.height !== height) captureCanvas.height = height;
 
   const context =
     captureCanvas.getContext("2d");

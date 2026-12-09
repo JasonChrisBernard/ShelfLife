@@ -1,0 +1,464 @@
+{
+  "phase": "H21-H26",
+  "date": "2026-12-09",
+  "suites": {
+    "frontend": {
+      "pass": 276,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    "backend": {
+      "pass": 101,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    "browser": {
+      "expected": 130,
+      "unexpected": 0,
+      "skipped": 0,
+      "flaky": 0
+    }
+  },
+  "inputs": {
+    "frontend": "07e40588a3f34f5638550a3dba4d313408ae7b6eed1fa4517a49c5d44e8e7339",
+    "backend": "aae8864636f64730ec42384ce038b466a7c47326637da11ba744d93f44a0f8a4",
+    "browser": "fa516cccf3e69983d067f59580c9591338784377b930fcb54c6893bae5f08464"
+  },
+  "newCases": [
+    "H26 recovery for NotAllowedError",
+    "H26 recovery for NotFoundError",
+    "H26 recovery for NotReadableError",
+    "H26 recovery for AbortError",
+    "H26 insecure contexts and missing APIs have distinct recovery paths",
+    "H22 delayed older frames cannot rewind a newer barcode observation",
+    "H26 permission denial prompts once and retries only on request",
+    "H24 H26 disconnected camera permits manual barcode lookup",
+    "H25 prolonged dark expiry frame offers shutter without an automatic request"
+  ],
+  "browserEvidence": [
+    {
+      "title": "H6 automatic full-resolution photo reaches existing review without API recognition",
+      "status": "passed",
+      "file": "autoCapture.spec.js",
+      "line": 16,
+      "observations": []
+    },
+    {
+      "title": "H7 pause and scanner switching prevent old attempt capture",
+      "status": "passed",
+      "file": "autoCapture.spec.js",
+      "line": 23,
+      "observations": []
+    },
+    {
+      "title": "H6 camera shutdown cancels automatic capture",
+      "status": "passed",
+      "file": "autoCapture.spec.js",
+      "line": 30,
+      "observations": []
+    },
+    {
+      "title": "H7 closing scanner stops existing stream and removes capture controls",
+      "status": "passed",
+      "file": "autoCapture.spec.js",
+      "line": 36,
+      "observations": []
+    },
+    {
+      "title": "H8 H9 automatic product uses one request and confirms into shared draft",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 59,
+      "observations": [
+        "H8 product synthetic camera to review 1352ms; requests=1",
+        "H timing [{\"captureEncodingMs\":1.2000000476837158},{\"captureToRequestMs\":41.39999997615814}]"
+      ]
+    },
+    {
+      "title": "H9 automatic non-food result stays in existing review",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 68,
+      "observations": []
+    },
+    {
+      "title": "H9 failure does not loop and Scan Again makes one intentional new attempt",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 72,
+      "observations": []
+    },
+    {
+      "title": "H9 product Edit Details remains available after automatic recognition",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 78,
+      "observations": []
+    },
+    {
+      "title": "H10 H11 automatic dates preserve product and quantity and accept manual correction",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 84,
+      "observations": []
+    },
+    {
+      "title": "H11 failed dates allow optional blank confirmation without automatic retries",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 96,
+      "observations": []
+    },
+    {
+      "title": "H12 H13 samaposha matching decoded events automatically look up once",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 102,
+      "observations": [
+        "H13 samaposha injected detection to review 890ms; requests=1",
+        "H timing [{\"detectionToLookupMs\":1.0999999642372131}]"
+      ]
+    },
+    {
+      "title": "H12 H13 ham matching decoded events automatically look up once",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 102,
+      "observations": [
+        "H13 ham injected detection to review 320ms; requests=1",
+        "H timing [{\"detectionToLookupMs\":0.5999999642372131}]"
+      ]
+    },
+    {
+      "title": "H13 unknown handoff preserves barcode and quantity for automatic Gemini",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 112,
+      "observations": []
+    },
+    {
+      "title": "H13 unavailable catalogue is not unknown and retries only by user action",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 119,
+      "observations": []
+    },
+    {
+      "title": "H13 Scan Again intentionally rearms barcode lookup",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 124,
+      "observations": []
+    },
+    {
+      "title": "H lifecycle background cancels delayed product and ignores its stale result",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 129,
+      "observations": []
+    },
+    {
+      "title": "H lifecycle manual shutter wins without racing automatic capture",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 137,
+      "observations": []
+    },
+    {
+      "title": "H lifecycle rapid mode switches cancel old capture windows",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 143,
+      "observations": []
+    },
+    {
+      "title": "H11 invalid chronology blocks confirmation and intentional reread retries dates",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 148,
+      "observations": []
+    },
+    {
+      "title": "H13 unknown barcode keeps previously confirmed dates",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 156,
+      "observations": []
+    },
+    {
+      "title": "H lifecycle background cancels delayed lookup and new food cannot receive old result",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 164,
+      "observations": []
+    },
+    {
+      "title": "H lifecycle camera switch restarts history and only final stable camera captures",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 174,
+      "observations": []
+    },
+    {
+      "title": "H lifecycle close aborts delayed recognition and prevents stale review",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 180,
+      "observations": []
+    },
+    {
+      "title": "H automatic review saves only at final registration and stays paused while saving",
+      "status": "passed",
+      "file": "automaticScanners.spec.js",
+      "line": 186,
+      "observations": []
+    },
+    {
+      "title": "H12 optical Quagga2 samaposha synthetic video automatically reaches catalogue",
+      "status": "passed",
+      "file": "opticalBarcode.spec.js",
+      "line": 11,
+      "observations": []
+    },
+    {
+      "title": "H12 optical Quagga2 ham synthetic video automatically reaches catalogue",
+      "status": "passed",
+      "file": "opticalBarcode.spec.js",
+      "line": 11,
+      "observations": []
+    },
+    {
+      "title": "H14 H16 manual expiry immediately analyzes one photo with Auto Scan OFF",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 59,
+      "observations": []
+    },
+    {
+      "title": "H14 H16 manual barcode Enter validates then looks up once preserving leading zeros",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 67,
+      "observations": []
+    },
+    {
+      "title": "H15 preference survives modes new food and reload; keyboard toggle and focus visible",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 76,
+      "observations": []
+    },
+    {
+      "title": "H15 OFF prevents queued capture; ON resumes and review toggles never rearm",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 86,
+      "observations": []
+    },
+    {
+      "title": "H16 OFF intentionally accepts live barcode without a photograph",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 94,
+      "observations": []
+    },
+    {
+      "title": "H18 analysis is indeterminate; toggle locked; captured photo retained; retry uses same photo once",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 101,
+      "observations": []
+    },
+    {
+      "title": "H20 failed recognition never loops and hides raw provider errors",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 113,
+      "observations": []
+    },
+    {
+      "title": "H20 catalogue editing retains known details and quantity",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 119,
+      "observations": []
+    },
+    {
+      "title": "H UI 320x568 responsive camera controls and review",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 126,
+      "observations": []
+    },
+    {
+      "title": "H UI 375x667 responsive camera controls and review",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 126,
+      "observations": []
+    },
+    {
+      "title": "H UI 390x844 responsive camera controls and review",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 126,
+      "observations": []
+    },
+    {
+      "title": "H UI 430x932 responsive camera controls and review",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 126,
+      "observations": []
+    },
+    {
+      "title": "H UI 844x390 responsive camera controls and review",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 126,
+      "observations": []
+    },
+    {
+      "title": "H UI 1280x900 responsive camera controls and review",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 126,
+      "observations": []
+    },
+    {
+      "title": "H18 reduced motion removes capture and spinner animations",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 139,
+      "observations": []
+    },
+    {
+      "title": "H17 H18 actual stability progress resets on poor lighting without flicker",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 143,
+      "observations": []
+    },
+    {
+      "title": "H16 camera denial retains manual registration fallback",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 150,
+      "observations": []
+    },
+    {
+      "title": "H14 barcode AI fallback immediately analyzes then looks up without Use Photo",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 156,
+      "observations": []
+    },
+    {
+      "title": "H15 unavailable localStorage still permits session OFF and manual analysis",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 165,
+      "observations": []
+    },
+    {
+      "title": "H15 invalid stored preference defaults ON in the actual application",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 170,
+      "observations": []
+    },
+    {
+      "title": "H19 draft editing pauses evaluation and saves without new recognition",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 173,
+      "observations": []
+    },
+    {
+      "title": "H18 camera initialization announces Starting camera before capture becomes available",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 181,
+      "observations": []
+    },
+    {
+      "title": "H26 permission denial prompts once and retries only on request",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 191,
+      "observations": []
+    },
+    {
+      "title": "H24 H26 disconnected camera permits manual barcode lookup",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 208,
+      "observations": []
+    },
+    {
+      "title": "H25 prolonged dark expiry frame offers shutter without an automatic request",
+      "status": "passed",
+      "file": "scannerExperience.spec.js",
+      "line": 221,
+      "observations": []
+    }
+  ],
+  "jpegFixture": {
+    "barcodeBefore": {
+      "width": 960,
+      "height": 540,
+      "quality": 0.9,
+      "dataUrlBytes": 351719,
+      "medianMs": 4.600000023841858,
+      "p95Ms": 5,
+      "dimensionWrites": 90
+    },
+    "barcodeAfter": {
+      "width": 960,
+      "height": 540,
+      "quality": 0.9,
+      "dataUrlBytes": 351719,
+      "medianMs": 4.5,
+      "p95Ms": 4.900000035762787,
+      "dimensionWrites": 2
+    },
+    "product": {
+      "width": 1280,
+      "height": 720,
+      "quality": 0.75,
+      "dataUrlBytes": 18599,
+      "medianMs": 5.899999976158142,
+      "p95Ms": 6.600000023841858,
+      "dimensionWrites": 2
+    },
+    "expiry": {
+      "width": 1600,
+      "height": 900,
+      "quality": 0.88,
+      "dataUrlBytes": 479191,
+      "medianMs": 10.599999964237213,
+      "p95Ms": 11.099999964237213,
+      "dimensionWrites": 2
+    }
+  },
+  "beforeQualityBenchmark": "H benchmark 160x90: median=0.140ms p95=0.279ms",
+  "frontendQualityBenchmark": "H benchmark 160x90: median=0.126ms p95=0.181ms",
+  "checks": {
+    "productionBuild": "PASS",
+    "frontendESLint": "PASS",
+    "backendRegistrationLint": "PASS (16 files)",
+    "gitDiffCheck": "PASS"
+  },
+  "total": {
+    "passed": 507,
+    "failed": 0,
+    "blocked": 0,
+    "pending": 0,
+    "baseline": 498,
+    "new": 9
+  }
+}
