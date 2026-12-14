@@ -12,6 +12,24 @@ const frame = (fn = (x, y) => ((x >> 2) + (y >> 2)) % 2 ? 190 : 60) => {
 };
 const sharp = frame(), profile = captureProfile();
 const blurred = frame(x => 100 + 30 * Math.sin(x / 12));
+test("7I grayscale reuse preserves all quality metrics and replaces a mismatched buffer", () => {
+  const expected = imageQuality(sharp, profile);
+  const buffer = new Float32Array(expected.gray.length);
+  const reused = imageQuality(sharp, profile, buffer);
+  assert.equal(reused.gray, buffer);
+  assert.deepEqual(reused, expected);
+  assert.deepEqual(imageQuality(blurred, profile, buffer), imageQuality(blurred, profile));
+  assert.deepEqual(imageQuality(sharp, profile, new Float32Array(1)), expected);
+});
+test("7I rotation starts a fresh motion baseline even when frame area is unchanged", async () => {
+  const scanner = setup();
+  scanner.engine.arm();
+  await scanner.tick(0);
+  await scanner.tick(125);
+  await scanner.tick(250, { ...sharp, width: sharp.height, height: sharp.width });
+  assert.equal(scanner.engine.getSnapshot().motion, Infinity);
+  assert.equal(scanner.engine.getSnapshot().progress, 0);
+});
 function setup(options = {}) {
   let time = 0, calls = 0; const states = [];
   const engine = createAutoCaptureEngine({ now: () => time, capture: async () => ({ frameImage: "data:image/jpeg;base64,test" }),

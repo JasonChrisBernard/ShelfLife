@@ -1,14 +1,14 @@
-export function grayscale({ data, width, height } = {}) {
+export function grayscale({ data, width, height } = {}, buffer) {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 3 || height < 3 || data?.length !== width * height * 4) throw new Error("Invalid frame");
-  const gray = new Float32Array(width * height);
+  const gray = buffer?.length === width * height ? buffer : new Float32Array(width * height);
   for (let i = 0; i < gray.length; i++) {
     const p = i * 4; gray[i] = data[p] * 0.299 + data[p + 1] * 0.587 + data[p + 2] * 0.114;
     if (!Number.isFinite(gray[i])) throw new Error("Invalid pixel");
   }
   return gray;
 }
-export function imageQuality(frame, profile) {
-  const gray = grayscale(frame), { width, height } = frame;
+export function imageQuality(frame, profile, buffer) {
+  const gray = grayscale(frame, buffer), { width, height } = frame;
   let sum = 0, squares = 0, dark = 0, white = 0, lap = 0, lapSquares = 0, n = 0;
   for (let i = 0; i < gray.length; i++) { const v = gray[i]; sum += v; squares += v * v; dark += v < 15; white += v > 245; }
   for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {

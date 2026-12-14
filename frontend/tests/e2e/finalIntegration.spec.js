@@ -92,3 +92,21 @@ test("H32 invalid file does not start recognition and a valid replacement works"
   await expect(page.getByText(/Choose a JPEG/)).toBeVisible();expect(requests).toBe(0);
   await photo(page,"Samaposha");await expect(page.getByRole("heading",{name:"Food Recognized"})).toBeVisible();expect(requests).toBe(1);
 });
+
+test("7I stalled upload releases review controls and allows one new recognition", async ({ page }) => {
+  let requests = 0;
+  await page.route("**/api/vision/product", route => {
+    requests++;
+    return route.fulfill({ json: { product: products.garlic } });
+  });
+  await page.evaluate(() => {
+    const read = FileReader.prototype.readAsDataURL;
+    FileReader.prototype.readAsDataURL = function () { FileReader.prototype.readAsDataURL = read; };
+  });
+  await photo(page, "unreadable");
+  await expect(page.getByText("Could not open that photo. Choose another image.")).toBeVisible();
+  expect(requests).toBe(0);
+  await photo(page, "Garlic");
+  await expect(page.getByRole("heading", { name: "Food Recognized" })).toBeVisible();
+  expect(requests).toBe(1);
+});

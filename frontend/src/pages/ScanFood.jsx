@@ -71,6 +71,7 @@ function ScanFood() {
   const automaticDetectionRef = useRef(null);
   const canvasRef = useRef(null);
   const uploadPickerOpen = useRef(false);
+  const [uploadReady, setUploadReady] = useState(false);
   const resultPanel = useRef(null);
   const streamRef = useRef(null);
   const activeScanRef = useRef(null);
@@ -1148,7 +1149,10 @@ function ScanFood() {
   useEffect(() => {
     if (!customerFlow) return;
     autoAttempt.reset();
-    return () => { autoAttempt.cancel(); barcodeConsensus.reset(); };
+    let mounted = true;
+    // Strict Mode replays mount effects before the upload control can own a request.
+    queueMicrotask(() => { if (mounted) setUploadReady(true); });
+    return () => { mounted = false; autoAttempt.cancel(); barcodeConsensus.reset(); };
   }, [customerFlow, autoAttempt, barcodeConsensus]);
 
   useEffect(() => {
@@ -1186,10 +1190,11 @@ function ScanFood() {
 
   const analyzeUpload = event => {
     uploadPickerOpen.current = false;
-    const file = event.target.files?.[0];
-    event.target.value = "";
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file || activeScanRef.current || !canContinueDraft || capturedImage || hasRecognitionResult) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || !file.size || file.size > 10 * 1024 * 1024) {
+      input.value = "";
       setAnalysisError("Choose a JPEG, PNG or WebP photo up to 10 MB.");
       return;
     }
@@ -1200,23 +1205,39 @@ function ScanFood() {
     setAnalyzing(true);
     setAnalysisError("");
     const reader = new FileReader();
-    const cancel = () => reader.abort();
+    const signal = token.controller.signal;
+    const releaseReader = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", cancel);
+      reader.onloadend = null;
+      input.value = "";
+    };
+    const cancel = () => {
+      releaseReader();
+      reader.abort();
+    };
+    const failed = () => {
+      if (activeScanRef.current !== token) return;
+      activeScanRef.current = null;
+      autoAttempt.reset();
+      setAnalyzing(false);
+      setAnalysisError("Could not open that photo. Choose another image.");
+    };
+    const timer = setTimeout(failed, 5000);
     token.controller.signal.addEventListener("abort", cancel, { once: true });
     reader.onloadend = () => {
-      token.controller.signal.removeEventListener("abort", cancel);
+      releaseReader();
       if (!autoAttempt.current(token) || activeScanRef.current !== token) return;
-      activeScanRef.current = null;
       if (typeof reader.result !== "string" || reader.error) {
-        autoAttempt.reset();
-        setAnalyzing(false);
-        setAnalysisError("Could not open that photo. Choose another image.");
+        failed();
         return;
       }
+      activeScanRef.current = null;
       setCapturedImage(reader.result);
       setScanImage(null);
       void handleUsePhoto(reader.result, token);
     };
-    reader.readAsDataURL(file);
+    try { reader.readAsDataURL(file); } catch { failed(); }
   };
 
   const getHelpText = () => {
@@ -1609,8 +1630,8 @@ function ScanFood() {
         )}
 
 
-        {customerFlow && selectedMode !== "barcode" && !capturedImage && !hasRecognitionResult && !analyzing && !savedFood && (
-          <label className="scanner-upload">Analyze a photo from your device
+        {customerFlow && uploadReady && selectedMode !== "barcode" && !capturedImage && !hasRecognitionResult && !savedFood && (
+          <label className="scanner-upload" style={analyzing ? { display: "none" } : undefined}>Analyze a photo from your device
             <input type="file" accept="image/jpeg,image/png,image/webp" disabled={!canContinueDraft}
               onClick={() => { uploadPickerOpen.current = true; }}
               onCancel={() => { uploadPickerOpen.current = false; }} onChange={analyzeUpload} />
