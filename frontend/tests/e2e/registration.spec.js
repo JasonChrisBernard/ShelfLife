@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 import { products, barcodes, expiryResponse, unknownBarcode } from "../fixtures/phaseG.js";
+// Phase 8G.1: the manual-entry actions sit behind one "Manual entry" menu on the camera screen (the diagnostic layout has none).
+const openManual = async page => { const toggle = page.getByRole("button", { name: "Manual entry" }); if (await toggle.count()) await toggle.click(); };
 
 const api = "http://127.0.0.1:5180";
 const owners = new WeakMap();
@@ -32,7 +34,7 @@ async function expiry(page) {
   await expiryCard(page).getByRole("checkbox").check(); await expiryCard(page).getByRole("button", { name: /^Confirm dates/ }).click();
 }
 async function barcode(page, code = barcodes.samaposha, confirm = true) {
-  await mode(page, "Barcode"); await page.getByRole("button", { name: "Enter Barcode Manually", exact: true }).click();
+  await mode(page, "Barcode"); await openManual(page); await page.getByRole("button", { name: "Enter Barcode Manually", exact: true }).click();
   await page.getByRole("textbox", { name: "Barcode number", exact: true }).fill(code); await page.getByRole("button", { name: "Continue", exact: true }).click();
   await barcodeCard(page).getByRole("button", { name: "Confirm & Find Product" }).click();
   if (confirm) { await barcodeCard(page).getByRole("checkbox", { name: /This is a food product/ }).check(); await barcodeCard(page).getByRole("button", { name: "Confirm Product", exact: true }).click(); }
@@ -47,7 +49,7 @@ async function edit(page, fields = {}, storage = "Pantry") {
   await editor(page).getByRole("button", { name: "Save Food Details" }).click();
 }
 async function manual(page, name = "Ginger", extra = {}) {
-  await page.getByRole("button", { name: "Enter Food Details Manually", exact: true }).click();
+  await openManual(page); await page.getByRole("button", { name: "Enter Food Details Manually", exact: true }).click();
   await editor(page).getByLabel(/^Food name/).fill(name); await editor(page).getByLabel("Food type").selectOption("unpackaged");
   for (const [label, value] of Object.entries(extra)) {
     const input = editor(page).getByLabel(new RegExp(`^${label}`));

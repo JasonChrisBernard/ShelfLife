@@ -16,7 +16,10 @@ export default function AutomaticScanner(props) {
   const [message, setMessage] = useState(() => scannerGuidance(props.mode));
   // A message must persist across several frames; progress is not a live announcement.
   useEffect(() => { const timer = setTimeout(() => setMessage(next), 350); return () => clearTimeout(timer); }, [next]);
-  return <div className="scanner-feedback">
+  // Colour cue only; the words above come from the scanner's own state.
+  const tone = capture.state === "ERROR" ? "bad" : capture.state === "LOW_QUALITY" ? "warn"
+    : ["STABILIZING", "READY", "CAPTURING", "CAPTURED"].includes(capture.state) ? "good" : undefined;
+  return <div className="scanner-feedback" data-tone={tone}>
     <p role="status" aria-live="polite">{message}</p>
     <progress aria-label="Capture stability" max="1" value={capture.progress || 0} />
     {["PAUSED", "ERROR", "CAMERA_INITIALIZING"].includes(capture.state) &&

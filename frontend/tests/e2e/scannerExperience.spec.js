@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { products, expiryResponse, catalogue, barcodes } from "../fixtures/phaseG.js";
+// Phase 8G.1: the manual-entry actions sit behind one "Manual entry" menu on the camera screen (the diagnostic layout has none).
+const openManual = async page => { const toggle = page.getByRole("button", { name: "Manual entry" }); if (await toggle.count()) await toggle.click(); };
 
 const productCard = page => page.getByRole("region", { name: "Food recognition result" });
 const expiryCard = page => page.getByRole("region", { name: "Expiry date confirmation" });
@@ -65,7 +67,7 @@ test('H14 H16 manual expiry immediately analyzes one photo with Auto Scan OFF', 
   await expect(expiryCard(page).getByRole('button',{name:/^Confirm dates/})).toBeDisabled();
 });
 test('H14 H16 manual barcode Enter validates then looks up once preserving leading zeros',async({page})=>{
-  await mode(page,'Barcode'); await page.getByRole('button',{name:'Enter Barcode Manually'}).click();
+  await mode(page,'Barcode'); await openManual(page); await page.getByRole('button',{name:'Enter Barcode Manually'}).click();
   let count=0;page.on('request',r=>{if(r.url().includes('/api/product-catalogue/'))count++;});
   const input=page.getByRole('textbox',{name:'Barcode number',exact:true});
   await input.fill('123'); await input.press('Enter'); await expect(page.getByRole('alert')).toContainText('Invalid barcode');expect(count).toBe(0);
@@ -78,7 +80,7 @@ test('H15 preference survives modes new food and reload; keyboard toggle and foc
   await toggle.focus();await page.keyboard.press('Space');await expect(toggle).not.toBeChecked();
   expect(await toggle.evaluate(e=>getComputedStyle(e).outlineStyle)).toBe('solid');
   await mode(page,'Expiry');await expect(toggle).not.toBeChecked();
-  await page.getByRole('button',{name:'Enter Date Manually'}).click();await expiryCard(page).getByRole('checkbox').check();
+  await openManual(page); await page.getByRole('button',{name:'Enter Date Manually'}).click();await expiryCard(page).getByRole('checkbox').check();
   await expiryCard(page).getByRole('button',{name:/^Confirm dates/}).click();
   page.on('dialog',d=>d.accept());await summary(page).getByRole('button',{name:'Start New Food'}).click();
   await expect(toggle).not.toBeChecked();await page.reload();await expect(toggle).not.toBeChecked();
@@ -150,7 +152,7 @@ test('H17 H18 actual stability progress resets on poor lighting without flicker'
 test('H16 camera denial retains manual registration fallback',async({page})=>{
  await page.addInitScript(()=>{navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('denied','NotAllowedError'));});
  await page.reload();await expect(page.getByText('Camera unavailable',{exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Register Manually',exact:true}).click();await expect(productCard(page).getByLabel('Food name')).toBeVisible();
+ await openManual(page); await page.getByRole('button',{name:'Register Manually',exact:true}).click();await expect(productCard(page).getByLabel('Food name')).toBeVisible();
 });
 
 test('H14 barcode AI fallback immediately analyzes then looks up without Use Photo',async({page})=>{
@@ -172,7 +174,7 @@ test('H15 invalid stored preference defaults ON in the actual application',async
 });
 test('H19 draft editing pauses evaluation and saves without new recognition',async({page})=>{
  let count=0;page.on('request',r=>{if(r.url().endsWith('/vision/product'))count++;});
- await page.getByRole('button',{name:'Enter Food Details Manually'}).click();await steady(page);
+ await openManual(page); await page.getByRole('button',{name:'Enter Food Details Manually'}).click();await steady(page);
  const editor=page.getByRole('dialog',{name:'Edit Food Details'});await expect(editor).toBeVisible();
  await expect(page.getByRole('switch',{name:'Auto Scan'})).toBeDisabled();await expect(page.getByRole('progressbar',{name:'Capture stability'})).toHaveCount(0);
  await page.waitForTimeout(1700);expect(count).toBe(0);await editor.getByRole('button',{name:'Cancel',exact:true}).click();
@@ -212,7 +214,7 @@ test("H24 H26 disconnected camera permits manual barcode lookup", async ({ page 
   });
   await expect(page.getByText(/Camera disconnected/)).toBeVisible();
   await mode(page, "Barcode");
-  await page.getByRole("button", { name: "Enter Barcode Manually" }).click();
+  await openManual(page); await page.getByRole("button", { name: "Enter Barcode Manually" }).click();
   const number = page.getByRole("textbox", { name: "Barcode number" });
   await number.fill(barcodes.ham); await number.press("Enter");
   await expect(barcodeCard(page)).toContainText("Bristol");

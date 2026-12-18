@@ -1,137 +1,132 @@
 import { useEffect, useState } from "react";
-import {
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
-import {
-  sendEmailOtp,
-  verifyEmailOtp,
-} from "../services/authService";
+import { AuthHeader, FormAlert } from "../components/auth/AuthParts";
+import OtpInput from "../components/auth/OtpInput";
+import { Button } from "../components/ui";
+import { useAuth } from "../context/AuthContext";
+import { getCurrentUser, sendEmailOtp, verifyEmailOtp } from "../services/authService";
+import { OTP_LENGTH } from "../utils/authForm";
+
+const RESEND_SECONDS = 60;
 
 function VerifyOtp() {
   const navigate = useNavigate();
-  const location = useLocation();
+  const { state } = useLocation();
+  const { user, setUser } = useAuth();
+  const email = state?.email;
+  // Set when a signed-in user verifies from their profile.
+  const fromProfile = state?.returnTo === "/profile";
 
-  const email = location.state?.email;
-
-  const [otp, setOtp] = useState("");
-  const [countdown, setCountdown] = useState(60);
-
+  const [code, setCode] = useState("");
+  const [countdown, setCountdown] = useState(state?.sendError ? 0 : RESEND_SECONDS);
+  const [error, setError] = useState(state?.sendError ?? "");
   const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (countdown <= 0) {
-      return;
-    }
-
-    const timer = setInterval(() => {
-      setCountdown((previous) => previous - 1);
-    }, 1000);
-
-    return () => clearInterval(timer);
+    if (countdown <= 0) return undefined;
+    const timer = setTimeout(() => setCountdown((left) => left - 1), 1000);
+    return () => clearTimeout(timer);
   }, [countdown]);
 
-  const handleVerify = async (event) => {
+  useEffect(() => {
+    if (!done) return undefined;
+    const timer = setTimeout(async () => {
+      if (!fromProfile) return navigate("/login", { state: { email, notice: "Email verified. Sign in to continue." } });
+      const fresh = await getCurrentUser();
+      if (fresh) setUser(fresh);
+      navigate("/profile");
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [done, email, fromProfile, navigate, setUser]);
+
+  const verify = async (event) => {
     event.preventDefault();
-
+    if (busy || code.length !== OTP_LENGTH) return;
+    setError("");
+    setMessage("");
+    setBusy(true);
     try {
-      setError("");
-      setMessage("");
-
-      await verifyEmailOtp(email, otp);
-
-      setMessage("Email verified successfully");
-
-      setTimeout(() => {
-        navigate("/login");
-      }, 1000);
-    } catch (error) {
-      setError(error.message);
+      await verifyEmailOtp(email, code);
+      setDone(true);
+    } catch (failure) {
+      setError(failure.message);
     }
+    setBusy(false);
   };
 
-  const handleResend = async () => {
+  const resend = async () => {
+    setError("");
+    setMessage("");
+    setSending(true);
     try {
-      setError("");
-      setMessage("");
-
       await sendEmailOtp(email);
-
-      setMessage("A new OTP has been sent.");
-
-      setCountdown(60);
-    } catch (error) {
-      setError(error.message);
+      setMessage("A new code has been sent.");
+      setCode("");
+      setCountdown(RESEND_SECONDS);
+    } catch (failure) {
+      setError(failure.message);
     }
+    setSending(false);
   };
 
   if (!email) {
     return (
-      <main className="auth-page">
-        <p>Email information is missing.</p>
+      <main className="au">
+        <AuthHeader icon="mail" title="Verify your email">
+          We don&apos;t know which email to verify. Start again from sign up, or sign in if you already have an account.
+        </AuthHeader>
+        <Button size="lg" fullWidth onClick={() => navigate("/register")}>
+          Create an account
+        </Button>
+        <p className="au-switch">
+          <Link to={user ? "/profile" : "/login"}>{user ? "Back to your profile" : "Back to sign in"}</Link>
+        </p>
+      </main>
+    );
+  }
 
-        <button onClick={() => navigate("/register")}>
-          Register Again
-        </button>
+  if (done) {
+    return (
+      <main className="au au--done">
+        <AuthHeader icon="check-circle" tone="success" title="Email verified">
+          {fromProfile ? "Taking you back to your profile." : "Taking you to sign in."}
+        </AuthHeader>
+        <FormAlert tone="success">Email verified successfully</FormAlert>
       </main>
     );
   }
 
   return (
-    <main className="auth-page">
-      <h1>🥗 ShelfLife</h1>
+    <main className="au">
+      <AuthHeader icon="mail" title="Verify your email">
+        Enter the {OTP_LENGTH} digit code sent to <strong>{email}</strong>. It expires after 10 minutes.
+      </AuthHeader>
+      <FormAlert>{error}</FormAlert>
+      <FormAlert tone="success">{message}</FormAlert>
 
-      <h2>Verify Your Email</h2>
-
-      <p>
-        We sent a 6-digit verification code to:
-      </p>
-
-      <strong>{email}</strong>
-
-      {message && <p>{message}</p>}
-      {error && <p className="error">{error}</p>}
-
-      <form onSubmit={handleVerify}>
-        <input
-          type="text"
-          placeholder="Enter 6-digit OTP"
-          value={otp}
-          onChange={(event) => {
-            const value = event.target.value
-              .replace(/\D/g, "")
-              .slice(0, 6);
-
-            setOtp(value);
-          }}
-          maxLength={6}
-          required
-        />
-
-        <button
-          type="submit"
-          disabled={otp.length !== 6}
-        >
-          Verify Email
-        </button>
+      <form className="au-form" onSubmit={verify} noValidate>
+        <OtpInput value={code} onChange={setCode} disabled={busy} invalid={Boolean(error)} />
+        <Button type="submit" size="lg" fullWidth loading={busy} disabled={code.length !== OTP_LENGTH}>
+          {busy ? "Verifying" : "Verify email"}
+        </Button>
       </form>
 
-      <div>
+      <div className="au-resend">
         {countdown > 0 ? (
-          <p>
-            Resend OTP in {countdown}s
-          </p>
+          <p>You can ask for a new code in {countdown}s.</p>
         ) : (
-          <button
-            type="button"
-            onClick={handleResend}
-          >
-            Resend OTP
-          </button>
+          <Button variant="ghost" icon="refresh" loading={sending} onClick={resend}>
+            Resend code
+          </Button>
         )}
       </div>
+      <p className="au-switch">
+        <Link to={user ? "/profile" : "/login"}>{user ? "Back to your profile" : "Back to sign in"}</Link>
+      </p>
     </main>
   );
 }

@@ -3,6 +3,10 @@ import AutoCaptureDiagnostic from "../components/AutoCaptureDiagnostic.jsx";
 import { cameraFailureMessage } from "../utils/camera/cameraFailure.js";
 import { readAutoScan, saveAutoScan, friendlyScanError, barcodeDetectionAge } from "../utils/camera/scannerExperience.js";
 import "./ScannerExperience.css";
+import "./ScannerResults.css";
+import { Icon } from "../components/ui";
+import ScanGuides from "../components/scanner/ScanGuides";
+import ManualMenu from "../components/scanner/ManualMenu";
 import AutomaticScanner from "../components/AutomaticScanner.jsx";
 import { createScanAttempt, createBarcodeConsensus } from "../utils/camera/scanAttempt.js";
 import { lookupCatalogueProduct } from "../services/productCatalogueService.js";
@@ -1275,8 +1279,219 @@ function ScanFood() {
   // USER INTERFACE
   // ===================================
 
+  // Scanner controls, defined once and placed differently by the camera layout and the diagnostic layout.
+  const captureButton = (
+    <button
+      className="capture-button"
+      onClick={capturePhoto}
+      disabled={
+        !cameraReady ||
+        Boolean(cameraError) ||
+        analyzing ||
+        manualEntryOpen ||
+        !canContinueDraft ||
+        (
+          selectedMode === "barcode" &&
+          !barcodeReady
+        )
+      }
+      style={{
+        borderColor: greenCapture
+          ? "#22c55e"
+          : undefined,
+
+        opacity:
+          selectedMode === "barcode" &&
+          !barcodeReady
+            ? 0.4
+            : 1,
+      }}
+      type="button"
+      aria-label={customerFlow && selectedMode === "barcode" ? "Use detected barcode" : "Capture image"}
+    >
+      <span
+        style={{
+          background: greenCapture
+            ? "#22c55e"
+            : undefined,
+        }}
+      />
+    </button>
+  );
+  const helpText = (
+    !customerFlow && <p
+      className="scanner-help-text"
+      style={{
+        color: greenCapture
+          ? "#22c55e"
+          : undefined,
+      }}
+    >
+      {getHelpText()}
+    </p>
+  );
+  const expiryManualButton = (
+    selectedMode === "expiry" && !analyzing && (
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, margin: 16 }}>
+        <button type="button" disabled={!canContinueDraft} onClick={() => {
+          setConfirmedExpiry(null);
+          setExpiryResult({ found: false, status: "review", source: "manual" });
+          setExpiryRevision(n => n + 1);
+        }}>Enter Date Manually</button>
+      </div>
+    )
+  );
+  const barcodeAiButton = (
+    selectedMode === "barcode" && (
+      <button
+        type="button"
+        disabled={
+          !cameraReady ||
+          Boolean(cameraError) ||
+          analyzing ||
+          manualEntryOpen
+          || registrationLocked
+        }
+        onClick={() => captureBarcode(true)}
+        style={{
+          ...actionButtonStyle,
+          borderColor: "#d97706",
+          color: "#fbbf24",
+          margin: "10px",
+        }}
+      >
+        Scan with AI
+      </button>
+    )
+  );
+  const uploadControl = (
+    customerFlow && uploadReady && selectedMode !== "barcode" && !capturedImage && !hasRecognitionResult && !savedFood && (
+      <label className="scanner-upload" title="Analyze a photo from your device" style={analyzing ? { display: "none" } : undefined}>
+        <Icon name="image" size={24} />
+        <span className="scanner-sr-only">Analyze a photo from your device</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={!canContinueDraft}
+          onClick={() => { uploadPickerOpen.current = true; }}
+          onCancel={() => { uploadPickerOpen.current = false; }} onChange={analyzeUpload} />
+      </label>
+    )
+  );
+  const registerManualButton = (
+    selectedMode === "product" && !hasProductResult && !analyzing && (
+      <button
+        type="button"
+        disabled={!canContinueDraft}
+        style={{ ...actionButtonStyle, margin: "10px" }}
+        onClick={() => {
+          if (activeScanRef.current) return;
+          setAnalysisError("");
+          setConfirmedProduct(null);
+          setProductResult({
+            status: "review", recognized: false, source: "manual",
+            productName: "", foodType: "unknown", alternatives: [],
+          });
+          setProductRevision(value => value + 1);
+        }}
+      >
+        Register Manually
+      </button>
+    )
+  );
+  const previewActions = (
+    capturedImage && !hasBarcode && !hasRecognitionResult && !analyzing && (
+      <div className="capture-actions">
+
+        <button
+          className="retake-button"
+          onClick={handleRetake}
+          disabled={analyzing}
+          type="button"
+        >
+          Retake
+        </button>
+
+        <button
+          className="use-photo-button"
+          onClick={handleUsePhoto}
+          disabled={analyzing}
+          type="button"
+        >
+          {analyzing
+            ? "Analyzing..."
+            : selectedMode === "barcode" &&
+                !capturedBarcode?.found
+              ? (customerFlow ? "Retry Analysis" : "Use Photo — AI")
+              : (customerFlow ? "Retry Analysis" : "Use Photo")}
+        </button>
+
+      </div>
+    )
+  );
+  const errorMessage = (
+    analysisError && (
+      <p
+        className="scanner-help-text"
+        role="alert"
+        style={{ color: "#f87171", padding: "12px", textAlign: "center" }}
+      >
+        {analysisError}
+      </p>
+    )
+  );
+  const barcodeManualButton = (
+    selectedMode === "barcode" &&
+      !hasBarcode &&
+      !analyzing &&
+      !manualEntryOpen && (
+
+        <button
+          type="button"
+          disabled={!canContinueDraft}
+          onClick={() => {
+            setManualEntryOpen(true);
+            setManualError("");
+          }}
+          style={{
+            ...actionButtonStyle,
+            margin: "10px",
+          }}
+        >
+          Enter Barcode Manually
+        </button>
+
+      )
+  );
+  const detailsManualButton = (
+    !hasFoodDraft && !hasPendingScan && !savedFood && (
+      <button type="button" style={{ ...actionButtonStyle, margin: "12px" }}
+        disabled={!canContinueDraft} onClick={handleEditFoodDraft}>
+        Enter Food Details Manually
+      </button>
+    )
+  );
+  const privacyNote = (
+    selectedMode === "barcode" &&
+      !analyzing && (
+        <p
+          className="scanner-help-text"
+          style={{
+            fontSize: "12px",
+            opacity: 0.75,
+          }}
+        >
+          Local scans stay on your device.
+          AI scanning sends a barcode photograph
+          to Gemini.
+        </p>
+      )
+  );
+
   return (
-    <main className={`scan-page${customerFlow ? " scanner-experience" : ""}`}>
+    <main
+      className={`scan-page${customerFlow ? " scanner-experience" : ""}`}
+      data-phase={!customerFlow ? undefined
+        : ((hasRecognitionResult || hasBarcode || (selectedMode === "barcode" && manualEntryOpen)) && !analyzing) || savedFood ? "review"
+        : hasFoodDraft || hasPendingScan ? "draft" : "camera"}
+    >
 
 
       {/* TOP BAR */}
@@ -1289,24 +1504,24 @@ function ScanFood() {
           disabled={registrationLocked}
           type="button"
           aria-label="Close scanner"
+          title="Close scanner"
         >
-          ×
+          <Icon name="x" size={22} />
         </button>
 
-        <h1>Add Food</h1>
+        <h1>{customerFlow ? "Scan Food" : "Add Food"}</h1>
 
-        <div className="scan-topbar-space" />
+        {customerFlow ? (
+        <button type="button" role="switch" aria-checked={autoEnabled} aria-label="Auto Scan"
+          className="scanner-auto-switch" disabled={!canContinueDraft} onClick={toggleAutoScan}>
+          <span>Auto Scan <strong>{autoEnabled ? (autoPaused ? "PAUSED" : "ON") : "OFF"}</strong></span><span aria-hidden="true" className="scanner-switch-track" />
+        </button>
+        ) : (
+          <div className="scan-topbar-space" />
+        )}
 
       </div>
 
-
-      {customerFlow && <div className="scanner-toolbar">
-        <AddFoodScanner selectedMode={selectedMode} onSelectMode={handleModeChange} disabled={!canContinueDraft} />
-        <button type="button" role="switch" aria-checked={autoEnabled} aria-label="Auto Scan"
-          className="scanner-auto-switch" disabled={!canContinueDraft} onClick={toggleAutoScan}>
-          <span>Auto Scan <strong>{autoEnabled ? "ON" : "OFF"}</strong></span><span aria-hidden="true" className="scanner-switch-track" />
-        </button>
-      </div>}
 
       {/* CAMERA AREA */}
 
@@ -1393,8 +1608,9 @@ function ScanFood() {
               disabled={!canContinueDraft}
               type="button"
               aria-label="Switch camera"
+              title="Switch camera"
             >
-              ↻
+              <Icon name="refresh" size={22} />
             </button>
           )}
 
@@ -1433,7 +1649,12 @@ function ScanFood() {
 
         {/* PRODUCT FRAME */}
 
-        {!cameraError &&
+        {customerFlow && (
+          <ScanGuides videoRef={videoRef} mode={selectedMode} hidden={Boolean(cameraError || capturedImage)}
+            review={Boolean((((hasRecognitionResult || hasBarcode) && !analyzing) || savedFood))} />
+        )}
+
+        {!customerFlow && !cameraError &&
           selectedMode === "product" && (
             <div className="scanner-frame">
 
@@ -1479,6 +1700,34 @@ function ScanFood() {
               : `Auto Scan is off. Position the ${selectedMode === "expiry" ? "printed dates" : "product"} and press the shutter.`}
           </p>}
         {autoPaused && <button type="button" disabled={!canContinueDraft} onClick={handleRetake}>Resume scanning</button>}
+      </div>}
+
+      {customerFlow && <div className="scanner-controls">
+        {errorMessage}
+        {previewActions}
+        {(hasFoodDraft || hasPendingScan) && !hasRecognitionResult && !hasBarcode && (
+          <button type="button" className="scanner-draft-chip" onClick={() => resultPanel.current?.scrollIntoView({ block: "start" })}>
+            View food draft
+          </button>
+        )}
+        <div className="scanner-toolbar">
+          <AddFoodScanner selectedMode={selectedMode} onSelectMode={handleModeChange} disabled={!canContinueDraft} />
+        </div>
+        <div className="scanner-shutter-row">
+          <div className="scanner-shutter-row__side">
+            {!capturedImage && !hasBarcode && !hasRecognitionResult && (selectedMode === "barcode" ? barcodeAiButton : uploadControl)}
+          </div>
+          {!capturedImage && !hasBarcode && !hasRecognitionResult ? captureButton : <span />}
+          <div className="scanner-shutter-row__side">
+            <ManualMenu key={selectedMode}>
+              {!capturedImage && !hasBarcode && !hasRecognitionResult && expiryManualButton}
+              {barcodeManualButton}
+              {registerManualButton}
+              {detailsManualButton}
+            </ManualMenu>
+          </div>
+        </div>
+        {privacyNote}
       </div>}
 
       {/* BOTTOM PANEL */}
@@ -1529,178 +1778,24 @@ function ScanFood() {
           )}
 
 
-        {/* SCANNER MODE SELECTION */}
+        {/* DIAGNOSTIC LAYOUT CONTROLS */}
 
-        {!capturedImage && !hasBarcode && !hasRecognitionResult && (
+        {!customerFlow && !capturedImage && !hasBarcode && !hasRecognitionResult && (
           <>
-
-            {!customerFlow && <AddFoodScanner
+            <AddFoodScanner
               selectedMode={selectedMode}
               onSelectMode={handleModeChange}
               disabled={!canContinueDraft}
-            />}
-
-
-            {/* GREEN CAPTURE BUTTON */}
-
-            <button
-              className="capture-button"
-              onClick={capturePhoto}
-              disabled={
-                !cameraReady ||
-                Boolean(cameraError) ||
-                analyzing ||
-                manualEntryOpen ||
-                !canContinueDraft ||
-                (
-                  selectedMode === "barcode" &&
-                  !barcodeReady
-                )
-              }
-              style={{
-                borderColor: greenCapture
-                  ? "#22c55e"
-                  : undefined,
-
-                opacity:
-                  selectedMode === "barcode" &&
-                  !barcodeReady
-                    ? 0.4
-                    : 1,
-              }}
-              type="button"
-              aria-label={customerFlow && selectedMode === "barcode" ? "Use detected barcode" : "Capture image"}
-            >
-              <span
-                style={{
-                  background: greenCapture
-                    ? "#22c55e"
-                    : undefined,
-                }}
-              />
-            </button>
-
-
-            {!customerFlow && <p
-              className="scanner-help-text"
-              style={{
-                color: greenCapture
-                  ? "#22c55e"
-                  : undefined,
-              }}
-            >
-              {getHelpText()}
-            </p>}
-
-
-            {selectedMode === "expiry" && !analyzing && (
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, margin: 16 }}>
-                <button type="button" disabled={!canContinueDraft} onClick={() => {
-                  setConfirmedExpiry(null);
-                  setExpiryResult({ found: false, status: "review", source: "manual" });
-                  setExpiryRevision(n => n + 1);
-                }}>Enter Date Manually</button>
-              </div>
-            )}
-            {/* DIFFICULT BARCODE AI CAPTURE */}
-
-            {selectedMode === "barcode" && (
-              <button
-                type="button"
-                disabled={
-                  !cameraReady ||
-                  Boolean(cameraError) ||
-                  analyzing ||
-                  manualEntryOpen
-                  || registrationLocked
-                }
-                onClick={() => captureBarcode(true)}
-                style={{
-                  ...actionButtonStyle,
-                  borderColor: "#d97706",
-                  color: "#fbbf24",
-                  margin: "10px",
-                }}
-              >
-                Scan with AI
-              </button>
-            )}
-
+            />
+            {captureButton}
+            {helpText}
+            {expiryManualButton}
+            {barcodeAiButton}
           </>
         )}
-
-
-        {customerFlow && uploadReady && selectedMode !== "barcode" && !capturedImage && !hasRecognitionResult && !savedFood && (
-          <label className="scanner-upload" style={analyzing ? { display: "none" } : undefined}>Analyze a photo from your device
-            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={!canContinueDraft}
-              onClick={() => { uploadPickerOpen.current = true; }}
-              onCancel={() => { uploadPickerOpen.current = false; }} onChange={analyzeUpload} />
-          </label>
-        )}
-        {selectedMode === "product" && !hasProductResult && !analyzing && (
-          <button
-            type="button"
-            disabled={!canContinueDraft}
-            style={{ ...actionButtonStyle, margin: "10px" }}
-            onClick={() => {
-              if (activeScanRef.current) return;
-              setAnalysisError("");
-              setConfirmedProduct(null);
-              setProductResult({
-                status: "review", recognized: false, source: "manual",
-                productName: "", foodType: "unknown", alternatives: [],
-              });
-              setProductRevision(value => value + 1);
-            }}
-          >
-            Register Manually
-          </button>
-        )}
-
-        {/* PHOTO PREVIEW CONTROLS */}
-
-        {capturedImage && !hasBarcode && !hasRecognitionResult && !analyzing && (
-          <div className="capture-actions">
-
-            <button
-              className="retake-button"
-              onClick={handleRetake}
-              disabled={analyzing}
-              type="button"
-            >
-              Retake
-            </button>
-
-            <button
-              className="use-photo-button"
-              onClick={handleUsePhoto}
-              disabled={analyzing}
-              type="button"
-            >
-              {analyzing
-                ? "Analyzing..."
-                : selectedMode === "barcode" &&
-                    !capturedBarcode?.found
-                  ? (customerFlow ? "Retry Analysis" : "Use Photo — AI")
-                  : (customerFlow ? "Retry Analysis" : "Use Photo")}
-            </button>
-
-          </div>
-        )}
-
-
-        {/* ERROR MESSAGE */}
-
-        {analysisError && (
-          <p
-            className="scanner-help-text"
-            role="alert"
-            style={{ color: "#f87171", padding: "12px", textAlign: "center" }}
-          >
-            {analysisError}
-          </p>
-        )}
-
+        {!customerFlow && registerManualButton}
+        {!customerFlow && previewActions}
+        {!customerFlow && errorMessage}
 
         {/* BARCODE CONFIRMATION */}
 
@@ -1727,30 +1822,7 @@ function ScanFood() {
         )}
 
 
-        {/* MANUAL ENTRY BUTTON */}
-
-        {selectedMode === "barcode" &&
-          !hasBarcode &&
-          !analyzing &&
-          !manualEntryOpen && (
-
-            <button
-              type="button"
-              disabled={!canContinueDraft}
-              onClick={() => {
-                setManualEntryOpen(true);
-                setManualError("");
-              }}
-              style={{
-                ...actionButtonStyle,
-                margin: "10px",
-              }}
-            >
-              Enter Barcode Manually
-            </button>
-
-          )}
-
+        {!customerFlow && barcodeManualButton}
 
         {/* MANUAL ENTRY FORM */}
 
@@ -1862,12 +1934,7 @@ function ScanFood() {
           <button type="button" className="food-draft__next" onClick={() => navigate("/")}>View Pantry</button>
           <button type="button" className="food-draft__reset" onClick={handleStartNewFood}>Start New Food</button>
         </section>}
-        {!hasFoodDraft && !hasPendingScan && !savedFood && (
-          <button type="button" style={{ ...actionButtonStyle, margin: "12px" }}
-            disabled={!canContinueDraft} onClick={handleEditFoodDraft}>
-            Enter Food Details Manually
-          </button>
-        )}
+        {!customerFlow && detailsManualButton}
 
         {diagnosticMode &&
           selectedMode !== "barcode" && cameraReady && !cameraError && !capturedImage && !hasRecognitionResult && !manualEntryOpen && canContinueDraft && !hasFoodDraft && (
@@ -1875,22 +1942,7 @@ function ScanFood() {
             onCapture={({ frameImage }) => { setScanImage(null); setAnalysisError(""); setCapturedImage(frameImage); }} />
         )}
 
-        {/* PRIVACY INFORMATION */}
-
-        {selectedMode === "barcode" &&
-          !analyzing && (
-            <p
-              className="scanner-help-text"
-              style={{
-                fontSize: "12px",
-                opacity: 0.75,
-              }}
-            >
-              Local scans stay on your device.
-              AI scanning sends a barcode photograph
-              to Gemini.
-            </p>
-          )}
+        {!customerFlow && privacyNote}
 
       </div>
 

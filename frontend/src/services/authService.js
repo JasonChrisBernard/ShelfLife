@@ -1,69 +1,40 @@
 const API_URL =
   `/api/auth`;
 
+const SERVER_FAULT = "Something went wrong on our side. Please try again.";
+
+async function send(path, options, fallback) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}/${path}`, { credentials: "include", ...options });
+  } catch (error) {
+    throw new Error("Could not reach ShelfLife. Check your connection and try again.", { cause: error });
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const failure = new Error(response.status >= 500 ? SERVER_FAULT : data.message || fallback);
+    failure.status = response.status;
+    throw failure;
+  }
+  return data;
+}
+
+const post = (path, body, fallback) =>
+  send(path, { method: "POST", ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }) }, fallback);
+
 
 // ==========================================
 // REGISTER
 // ==========================================
 
-export const register = async (userData) => {
-  const response = await fetch(
-    `${API_URL}/register`,
-    {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-      },
-
-      credentials: "include",
-
-      body: JSON.stringify(userData),
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data.message || "Registration failed"
-    );
-  }
-
-  return data;
-};
+export const register = (userData) => post("register", userData, "Registration failed");
 
 
 // ==========================================
 // LOGIN
 // ==========================================
 
-export const login = async (userData) => {
-  const response = await fetch(
-    `${API_URL}/login`,
-    {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-      },
-
-      credentials: "include",
-
-      body: JSON.stringify(userData),
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data.message || "Login failed"
-    );
-  }
-
-  return data;
-};
+export const login = (userData) => post("login", userData, "Login failed");
 
 
 // ==========================================
@@ -101,170 +72,22 @@ export const getCurrentUser = async () => {
 // LOGOUT
 // ==========================================
 
-export const logout = async () => {
-  const response = await fetch(
-    `${API_URL}/logout`,
-    {
-      method: "POST",
-
-      credentials: "include",
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data.message || "Logout failed"
-    );
-  }
-
-  return data;
-};
+export const logout = () => post("logout", null, "Logout failed");
 
 
 // ==========================================
-// FORGOT PASSWORD
+// PASSWORD RECOVERY
 // ==========================================
 
-export const forgotPassword = async (email) => {
-  const response = await fetch(
-    `${API_URL}/forgot-password`,
-    {
-      method: "POST",
+export const forgotPassword = (email) => post("forgot-password", { email }, "Could not request a password reset");
 
-      headers: {
-        "Content-Type": "application/json",
-      },
-
-      credentials: "include",
-
-      body: JSON.stringify({
-        email,
-      }),
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data.message ||
-        "Could not send password reset email"
-    );
-  }
-
-  return data;
-};
+export const resetPassword = (token, password) => post(`reset-password/${encodeURIComponent(token)}`, { password }, "Password reset failed");
 
 
 // ==========================================
-// RESET PASSWORD
+// EMAIL VERIFICATION
 // ==========================================
 
-export const resetPassword = async (
-  token,
-  password
-) => {
-  const response = await fetch(
-    `${API_URL}/reset-password/${token}`,
-    {
-      method: "POST",
+export const sendEmailOtp = (email) => post("send-otp", { email }, "Could not send OTP");
 
-      headers: {
-        "Content-Type": "application/json",
-      },
-
-      credentials: "include",
-
-      body: JSON.stringify({
-        password,
-      }),
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data.message ||
-        "Password reset failed"
-    );
-  }
-
-  return data;
-};
-
-
-// ==========================================
-// SEND EMAIL OTP
-// ==========================================
-
-export const sendEmailOtp = async (email) => {
-  const response = await fetch(
-    `${API_URL}/send-otp`,
-    {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-      },
-
-      credentials: "include",
-
-      body: JSON.stringify({
-        email,
-      }),
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data.message ||
-        "Could not send OTP"
-    );
-  }
-
-  return data;
-};
-
-
-// ==========================================
-// VERIFY EMAIL OTP
-// ==========================================
-
-export const verifyEmailOtp = async (
-  email,
-  otp
-) => {
-  const response = await fetch(
-    `${API_URL}/verify-otp`,
-    {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-      },
-
-      credentials: "include",
-
-      body: JSON.stringify({
-        email,
-        otp,
-      }),
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data.message ||
-        "OTP verification failed"
-    );
-  }
-
-  return data;
-};
+export const verifyEmailOtp = (email, otp) => post("verify-otp", { email, otp }, "OTP verification failed");

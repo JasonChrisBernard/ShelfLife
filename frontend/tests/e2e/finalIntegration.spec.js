@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { products, barcodes, catalogue } from "../fixtures/phaseG.js";
+// Phase 8G.1: the manual-entry actions sit behind one "Manual entry" menu on the camera screen (the diagnostic layout has none).
+const openManual = async page => { const toggle = page.getByRole("button", { name: "Manual entry" }); if (await toggle.count()) await toggle.click(); };
 
 test.use({ permissions: [], viewport: { width: 768, height: 1024 } });
 const upload = page => page.getByLabel("Analyze a photo from your device");
@@ -59,7 +61,7 @@ test("H29 H31 tablet manual barcode survives 429 then deliberate retry", async({
     ? r.fulfill({status:429,json:{message:"rate limited"}})
     : r.fulfill({json:{success:true,gtin:barcodes.ham.padStart(14,"0"),found:true,product:catalogue.ham}}));
   await mode(page,"Barcode").click();
-  await page.getByRole("button",{name:"Enter Barcode Manually"}).click();
+  await openManual(page); await page.getByRole("button",{name:"Enter Barcode Manually"}).click();
   const code=page.getByRole("textbox",{name:"Barcode number"});
   await code.fill(barcodes.ham);await code.press("Enter");
   await expect(page.getByRole("heading",{name:"Lookup Unavailable"})).toBeVisible();expect(calls).toBe(1);
@@ -78,7 +80,7 @@ test("H30 browser navigation discards late upload analysis and permits a fresh f
     if(first) await gate;
     await r.fulfill({json:{product:first?products.ham:products.ginger}}).catch(()=>{});
   });
-  await page.goto("/"); await page.locator('a[href="/scan"]').first().click();
+  await page.goto("/"); await page.locator('a[href="/scan"]:visible').first().click();
   await photo(page,"Ham");await expect.poll(()=>count).toBe(1);
   await page.goBack();await expect(page.locator(".scan-page")).toHaveCount(0);release();await page.goForward();
   await photo(page,"Ginger");await expect(page.getByRole("region",{name:"Food recognition result"})).toContainText("Ginger");

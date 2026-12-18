@@ -1,0 +1,39 @@
+/* Consumed / Wasted dialog (Phase 8H). Imported by the dialog so it looks the same wherever it is opened. */
+.food-action-modal .ui-modal__panel { border-top: 4px solid #2e7d32; }
+.food-action-modal--waste .ui-modal__panel { border-top-color: #e2681f; }
+.food-action-modal .ui-modal__title { min-width: 0; overflow-wrap: anywhere; }
+.food-action-modal .ui-modal__header > button { flex: none; }
+.food-action__food > :first-child { flex: none; }
+@media (max-width: 639px) { .food-action-modal .ui-modal__title { font-size: var(--sl-text-lg); line-height: 1.3; } }
+.food-action-modal .ui-modal__panel { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
+
+.food-action { display: flex; flex-direction: column; gap: var(--sl-space-4); }
+
+.food-action__food { display: flex; align-items: center; gap: var(--sl-space-3); padding: var(--sl-space-3); background: rgba(56, 142, 60, .08); border-radius: var(--sl-radius-md); }
+.food-action-modal--waste .food-action__food { background: #fdf1e6; }
+.food-action__food-text { min-width: 0; }
+.food-action__name { margin: 0; font-size: var(--sl-text-lg); font-weight: var(--sl-weight-bold); line-height: 1.3; overflow-wrap: anywhere; color: var(--sl-forest); }
+.food-action__current { margin: 2px 0 0; font-size: var(--sl-text-sm); color: var(--sl-text-muted); }
+
+.food-action__quantity { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sl-space-3); font-weight: var(--sl-weight-bold); }
+.food-action__stepper { display: inline-flex; align-items: center; gap: var(--sl-space-3); padding: 4px; background: rgba(255, 255, 255, .8); border: 1px solid rgba(46, 125, 50, .2); border-radius: 999px; }
+.food-action__stepper strong { min-width: 2.5rem; font-size: var(--sl-text-xl); text-align: center; }
+.food-action__stepper button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: #fff; cursor: pointer; background: #2e7d32; border: 0; border-radius: 50%; transition: transform .12s, opacity .2s; }
+.food-action-modal--waste .food-action__stepper button { background: #b45309; }
+.food-action__stepper button:active:not(:disabled) { transform: scale(.92); }
+.food-action__stepper button:disabled { cursor: default; opacity: .4; }
+
+.food-action__reasons p { margin: 0 0 var(--sl-space-2); font-weight: var(--sl-weight-bold); }
+.food-action__reason-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); gap: var(--sl-space-2); }
+.food-action__reason { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: var(--sl-space-2); font: inherit; font-size: var(--sl-text-sm); font-weight: var(--sl-weight-semibold); color: var(--sl-forest); cursor: pointer; background: rgba(255, 255, 255, .8); border: 1px solid rgba(46, 125, 50, .22); border-radius: var(--sl-radius-md); transition: background .15s, border-color .15s, transform .12s; }
+.food-action__reason:hover { background: #fdf1e6; border-color: #e2a476; }
+.food-action__reason:active { transform: scale(.96); }
+.food-action__reason--selected, .food-action__reason--selected:hover { color: #fff; background: #b45309; border-color: #b45309; box-shadow: 0 6px 14px rgba(180, 83, 9, .28); }
+
+.food-action__error { display: flex; align-items: flex-start; gap: var(--sl-space-2); margin: 0; }
+.food-action__error svg { flex: none; margin-top: 2px; }
+
+.food-action__spinner { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff; border-radius: 50%; animation: food-action-spin .8s linear infinite; }
+@keyframes food-action-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) { .food-action__spinner { animation: none; } }

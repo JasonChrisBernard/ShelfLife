@@ -13,6 +13,7 @@ import { catalogueRepository, createProductCatalogueRouter, ensureCatalogueIndex
 import { createFoodRegistrationService, ensureRegistrationIndexes } from "../../src/services/foodRegistrationService.js";
 import { createFoodRegistrationController } from "../../src/controllers/foodRegistrationController.js";
 import { requireAuth } from "../../src/middleware/authMiddleware.js";
+import { createChatHandler } from "../../src/controllers/aiController.js";
 import { catalogue, barcodes } from "../../../frontend/tests/fixtures/phaseG.js";
 
 const mongo = await MongoMemoryServer.create({ instance: { ip: "127.0.0.1", dbName: "shelflife_browser_qa", launchTimeout: 60000 } });
@@ -34,6 +35,11 @@ const register = createFoodRegistrationService({ afterCatalogue: async ({ userId
 } });
 app.post("/api/foods/register", requireAuth, createFoodRegistrationController(register));
 app.use("/api/foods", foodRoutes); app.use("/api/history", historyRoutes);
+// The real chat handler with a stand-in for the model: the reply reports which facts it was given.
+app.post("/api/ai/chat", requireAuth, createChatHandler({ ask: async messages => {
+  const facts = JSON.parse(messages[0].content.split("<shelflife_data>\n")[1].split("\n</shelflife_data>")[0]);
+  return `Use first: ${facts.pantry.useFirst.items.map(item => item.name).join(", ")}. Expired: ${facts.pantry.expired.items.map(item => item.name).join(", ")}. Wasted units: ${facts.history.allTime.wastedUnits}. Earlier turns: ${messages.length - 2}.`;
+} }));
 const service = createCatalogueService({ repository: catalogueRepository, providers: {
   openFoodFacts: async gtin => {
     const key = Object.keys(barcodes).find(key => barcodes[key].padStart(14, "0") === gtin);

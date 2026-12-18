@@ -3,22 +3,23 @@ import {
 } from "../utils/foodDraftWorkflow.js";
 
 import "./FoodDraftSummary.css";
+import { Icon } from "./ui";
 import { buildFoodRegistration } from "../utils/foodRegistration.js";
 
 const MODES = [
   {
     id: "product",
-    icon: "📦",
+    icon: "package",
     label: "Product",
   },
   {
     id: "expiry",
-    icon: "📅",
+    icon: "calendar",
     label: "Expiry",
   },
   {
     id: "barcode",
-    icon: "▣",
+    icon: "barcode",
     label: "Barcode",
   },
 ];
@@ -160,7 +161,7 @@ export default function FoodDraftSummary({
               }
             >
               <strong aria-hidden="true">
-                {complete ? "✓" : mode.icon}
+                <Icon name={complete ? "check" : mode.icon} size={22} />
               </strong>
 
               <span>{mode.label}</span>

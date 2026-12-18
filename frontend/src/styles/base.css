@@ -1,0 +1,195 @@
+/* Global base: reset-lite, natural green background, typography, focus, motion.
+   Element selectors only; nothing here targets page-specific classes. */
+
+html {
+  background-color: var(--sl-bg-base);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--sl-font-sans);
+  font-size: var(--sl-text-base);
+  line-height: var(--sl-leading-normal);
+  font-weight: var(--sl-weight-regular);
+  color: var(--sl-text);
+  background: transparent;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
+}
+
+/* Natural sage/cream gradient with soft light blooms. Fixed layer (not
+   background-attachment: fixed) so scrolling stays smooth on phones. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(52rem 38rem at 6% -6%, rgba(102, 187, 106, 0.5), transparent 62%),
+    radial-gradient(46rem 34rem at 104% 8%, rgba(245, 248, 240, 0.9), transparent 58%),
+    radial-gradient(50rem 36rem at 92% 104%, rgba(102, 187, 106, 0.42), transparent 62%),
+    radial-gradient(34rem 26rem at 38% 58%, rgba(255, 248, 225, 0.55), transparent 65%),
+    radial-gradient(38rem 28rem at 0% 100%, rgba(245, 248, 240, 0.75), transparent 60%),
+    linear-gradient(165deg, var(--sl-bg-top) 0%, var(--sl-bg-bottom) 48%, var(--sl-bg-top) 100%);
+}
+
+/* Soft out-of-focus leaves in the corners. Pre-blurred inline SVG, decorative
+   only; they give the frosted cards something to blur. Hidden on small
+   screens where they would crowd the content. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 1;
+  background-repeat: no-repeat;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 260'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23b)' transform='rotate(-24 130 130)'%3E%3Cpath d='M30 210C30 100 100 30 220 30c0 120-70 180-190 180Z' fill='%234caf50' fill-opacity='.3'/%3E%3Cpath d='M40 200 190 60' stroke='%23c8e6c9' stroke-opacity='.6' stroke-width='4' fill='none'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 260'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23b)' transform='rotate(160 130 130)'%3E%3Cpath d='M30 210C30 100 100 30 220 30c0 120-70 180-190 180Z' fill='%2381c784' fill-opacity='.34'/%3E%3Cpath d='M40 200 190 60' stroke='%23e8f5e9' stroke-opacity='.6' stroke-width='4' fill='none'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 260'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='4'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23b)' transform='rotate(70 130 130)'%3E%3Cpath d='M30 210C30 100 100 30 220 30c0 120-70 180-190 180Z' fill='%2366bb6a' fill-opacity='.26'/%3E%3C/g%3E%3C/svg%3E");
+  background-position: -4rem -5rem, right -5rem bottom -6rem, right -2rem top -4rem;
+  background-size: 30rem, 34rem, 18rem;
+}
+
+@media (max-width: 639px) {
+  body::after {
+    opacity: 0.55;
+    background-size: 15rem, 17rem, 9rem;
+  }
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* ---- Typography ---------------------------------------------------------- */
+h1,
+h2,
+h3,
+h4 {
+  margin-top: 0;
+  font-family: var(--sl-font-sans);
+  font-weight: var(--sl-weight-bold);
+  line-height: var(--sl-leading-tight);
+  letter-spacing: var(--sl-tracking-tight);
+  color: var(--sl-forest);
+}
+
+h1 {
+  font-size: var(--sl-text-4xl);
+  font-weight: var(--sl-weight-extrabold);
+  margin-bottom: var(--sl-space-3);
+}
+
+h2 {
+  font-size: var(--sl-text-2xl);
+  margin-bottom: var(--sl-space-2);
+}
+
+h3 {
+  font-size: var(--sl-text-xl);
+  margin-bottom: var(--sl-space-2);
+}
+
+h4 {
+  font-size: var(--sl-text-lg);
+  margin-bottom: var(--sl-space-2);
+}
+
+p {
+  margin-top: 0;
+}
+
+a {
+  color: var(--sl-link);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: var(--sl-green-800);
+}
+
+strong,
+b {
+  font-weight: var(--sl-weight-bold);
+}
+
+small {
+  font-size: var(--sl-text-sm);
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--sl-font-mono);
+  font-size: 0.92em;
+  padding: 0.1em 0.4em;
+  border-radius: 6px;
+  background: rgba(24, 61, 43, 0.07);
+  color: var(--sl-forest);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--sl-glass-edge);
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* Form controls inherit the brand font but keep their own size, so existing
+   layouts do not shift. Redesigned pages use the .ui-* components instead. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+::selection {
+  background: rgba(129, 199, 132, 0.45);
+  color: var(--sl-forest);
+}
+
+/* ---- Focus ---------------------------------------------------------------
+   Keyboard focus only (focus-visible). Dark green ring with a white halo so
+   it stays visible on light glass and on dark surfaces such as the scanner. */
+:focus-visible {
+  outline: 3px solid var(--sl-focus);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ---- Motion ---------------------------------------------------------------
+   Respect the user's reduced-motion preference everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important; /* staggered items must not stay invisible while waiting */
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

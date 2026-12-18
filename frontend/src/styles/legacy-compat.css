@@ -1,0 +1,8 @@
+/* Compatibility for pages that have not been redesigned yet (Phase 8C-8K).
+   The Vite starter centred all text; the existing pages were built on that.
+   Each page redesign removes its dependence on this file; delete it in 8N.
+   New ui-* components set their own text alignment and ignore this. */
+
+#root {
+  text-align: center;
+}

@@ -1,0 +1,183 @@
+/* Scanner results, confirmation, draft and manual entry (Phase 8G): the ShelfLife green glass, scoped to the customer
+   scanner so diagnostic layouts and the components' own behaviour are unchanged. */
+
+.scanner-experience :is(.product-review, .expiry-review, .catalogue-card, .food-draft, .food-draft-editor, .draft-editor, .sl-recognition-wrapper) {
+  --sr-ink: #183d2b;
+  --sr-text: #1d3a2b;
+  --sr-muted: #43604f;
+  --sr-green: #2e7d32;
+  --sr-line: rgba(46, 125, 50, .18);
+  --sr-field: #6a8a73;
+  --sr-tint: rgba(56, 142, 60, .09);
+  --sr-red: #a32727;
+  --sr-amber: #7a5000;
+  color-scheme: light;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.scanner-experience:is([data-phase="draft"], [data-phase="review"]) .scanner-bottom-panel {
+  color: #1d3a2b;
+  background: linear-gradient(165deg, #f5f8f0 0%, #e3eedc 55%, #d6e8cf 100%);
+  border-radius: 24px 24px 0 0;
+  animation: sheet-in .28s ease-out;
+}
+@keyframes sheet-in { from { opacity: .6; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (min-width: 900px) and (min-height: 501px) {
+  .scanner-experience:is([data-phase="draft"], [data-phase="review"]) .scanner-bottom-panel { border-radius: 24px 0 0 24px; }
+}
+
+.scanner-experience :is(.product-review, .expiry-review, .catalogue-card, .food-draft, .sl-recognition-card) {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  color: #1d3a2b;
+  background: rgba(255, 255, 255, .8);
+  border: 1px solid #fff;
+  border-radius: 22px;
+  box-shadow: 0 12px 32px rgba(24, 61, 43, .12), inset 0 0 0 1px rgba(46, 125, 50, .1);
+}
+
+.scanner-experience :is(.product-review, .expiry-review, .catalogue-card, .food-draft, .draft-editor, .sl-recognition-card) :is(h2, h3) { color: var(--sr-ink); }
+
+/* Text */
+.scanner-experience .product-review :is(.product-review__header p, .product-review__note, .product-review__optional, .product-review__suggestions, .product-review__quantity),
+.scanner-experience .product-review__fields label,
+.scanner-experience .product-review__source { color: var(--sr-muted); }
+.scanner-experience .product-review__fields strong { color: var(--sr-ink); }
+.scanner-experience .catalogue-card :is(p, label, dt, .catalogue-card__quantity-help, .catalogue-card__quantity-registration) { color: var(--sr-muted); }
+.scanner-experience .catalogue-card dd { color: var(--sr-ink); }
+.scanner-experience .catalogue-card a { color: var(--sr-green); }
+.scanner-experience .expiry-review { --expiry-muted: #43604f; }
+.scanner-experience .expiry-review :is(.expiry-review__date > span, .expiry-review__date-caption, .expiry-review__details summary > span, .expiry-review__details dd, .expiry-review__formats legend, .expiry-review__format, .expiry-review__check strong) { color: var(--sr-text); }
+.scanner-experience .expiry-review__date small { color: var(--sr-muted); }
+.scanner-experience .food-draft :is(p, dt, small, summary, li) { color: var(--sr-muted); }
+.scanner-experience .food-draft dd { color: var(--sr-ink); }
+.scanner-experience .draft-editor :is(p, small, .draft-editor__field > span) { color: var(--sr-muted); }
+
+/* Eyebrows and status colours */
+.scanner-experience .product-review { --product-accent: #2e7d32; }
+.scanner-experience .product-review--uncertain { --product-accent: #7a5000; border-color: #f5d58a; }
+.scanner-experience .product-review__icon { background: var(--sr-tint); }
+.scanner-experience .catalogue-card { --catalogue-accent: #7a5000; border-color: #f5d58a; }
+.scanner-experience .catalogue-card--found { --catalogue-accent: #2e7d32; border-color: #fff; }
+.scanner-experience :is(.food-draft__eyebrow, .food-draft__count, .draft-editor__header span) { color: var(--sr-green); }
+.scanner-experience :is(.product-review__error, .catalogue-card__error, .catalogue-card__quantity-error, .draft-editor__error) { color: var(--sr-red) !important; }
+.scanner-experience :is(.product-review__success, .catalogue-card__success, .expiry-review__success) { color: var(--sr-green) !important; }
+.scanner-experience :is(.catalogue-card__notice, .expiry-review__notice) { color: var(--sr-amber) !important; }
+.scanner-experience .expiry-review__icon { color: var(--sr-green); background: var(--sr-tint); border-color: var(--sr-line); }
+.scanner-experience .expiry-review__badge { color: var(--sr-amber); background: #fdf1d6; border-color: #f5d58a; }
+.scanner-experience .expiry-review--confirmed .expiry-review__badge { color: #1f5d23; background: #e3f2df; border-color: #a9d3a1; }
+
+/* Inner surfaces and dividers */
+.scanner-experience :is(.product-review__note, .catalogue-card__editor, .expiry-review__date, .expiry-review__check, .expiry-review__details dl, .expiry-review__evidence code, .expiry-review__format) { background: var(--sr-tint); border-color: var(--sr-line); }
+.scanner-experience .expiry-review__date--expiry, .scanner-experience .expiry-review__check--checked { border-color: #6fae66; }
+.scanner-experience .expiry-review__evidence code { color: var(--sr-ink); }
+.scanner-experience :is(.product-review__actions, .catalogue-card__actions, .expiry-review__evidence, .food-draft__details > div, .draft-editor__section) { border-color: var(--sr-line); }
+
+/* Fields */
+.scanner-experience :is(.product-review, .expiry-review, .catalogue-card, .draft-editor) :is(input:not([type="checkbox"]):not([type="radio"]), select),
+.scanner-experience .scanner-bottom-panel > form input {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  color: #183d2b !important;
+  color-scheme: light;
+  background: #fff !important;
+  border: 1px solid #6a8a73 !important;
+  border-radius: 12px !important;
+}
+.scanner-experience :is(.product-review, .catalogue-card, .expiry-review) input[type="checkbox"] { accent-color: #2e7d32; }
+
+/* Buttons: white secondary, solid green primary */
+.scanner-experience .product-review button,
+.scanner-experience .catalogue-card button,
+.scanner-experience .expiry-review .expiry-review__button,
+.scanner-experience :is(.food-draft__reset, .food-draft__mode, .draft-editor__secondary, .draft-editor__storage button, .draft-editor__quantity button, .draft-editor__choice, .draft-editor__header button, .sl-scan-again-button) {
+  color: #1f5d23;
+  background: #fff;
+  border: 1px solid #a9c9a4;
+  border-radius: 14px;
+}
+.scanner-experience .product-review button:hover:not(:disabled):not([aria-pressed="true"]),
+.scanner-experience .catalogue-card button:hover:not(:disabled),
+.scanner-experience .expiry-review .expiry-review__button:hover:not(:disabled),
+.scanner-experience :is(.food-draft__reset, .food-draft__mode, .draft-editor__secondary):hover:not(:disabled) { background: #eef6ea; }
+.scanner-experience .product-review button.product-review__primary,
+.scanner-experience .catalogue-card button.catalogue-card__primary,
+.scanner-experience .expiry-review .expiry-review__button.expiry-review__button--primary,
+.scanner-experience :is(.food-draft__next, .draft-editor__primary) {
+  color: #fff;
+  background: #2e7d32;
+  border: 1px solid #2e7d32;
+  border-radius: 14px;
+}
+.scanner-experience .product-review button.product-review__primary:hover:not(:disabled),
+.scanner-experience .catalogue-card button.catalogue-card__primary:hover:not(:disabled),
+.scanner-experience .expiry-review .expiry-review__button.expiry-review__button--primary:hover:not(:disabled),
+.scanner-experience :is(.food-draft__next, .draft-editor__primary):hover:not(:disabled) { color: #fff; background: #246628; }
+.scanner-experience .expiry-review .expiry-review__button--quiet { background: transparent; border-color: transparent; color: #43604f; }
+.scanner-experience .product-review button[aria-pressed="true"]:not(:disabled), .scanner-experience .expiry-review__format[aria-pressed="true"], .scanner-experience .draft-editor :is(button.selected, .draft-editor__choice.selected) { color: #fff; background: #2e7d32; border-color: #2e7d32; }
+.scanner-experience :is(.product-review, .expiry-review, .catalogue-card, .food-draft) :is(button, input, select, summary):focus-visible { outline: 3px solid #1f5d23; outline-offset: 3px; }
+
+/* Food draft */
+.scanner-experience .food-draft__progress { background: #d5e4cf; }
+.scanner-experience .food-draft__progress > div { background: #2e7d32; }
+.scanner-experience .food-draft__mode { min-height: 86px; }
+.scanner-experience .food-draft__mode small { color: var(--sr-muted); }
+.scanner-experience .food-draft__mode--complete { background: #e3f2df; border-color: #6fae66; }
+.scanner-experience .food-draft__mode--selected { border: 2px solid #2e7d32; }
+.scanner-experience :is(.food-draft__recommendation, .food-draft__optional) { color: var(--sr-text); background: var(--sr-tint); border-color: var(--sr-line); }
+.scanner-experience .food-draft__recommendation p { color: var(--sr-text); }
+.scanner-experience .food-draft__missing, .scanner-experience .food-draft__missing p { color: var(--sr-red); }
+.scanner-experience .food-draft__recommended, .scanner-experience .food-draft__recommended p { color: var(--sr-amber); }
+
+/* Edit dialog */
+.scanner-experience .draft-editor { color: #1d3a2b; background: linear-gradient(165deg, #fbfdf8, #e8f1e2); border: 1px solid #fff; border-radius: 24px; }
+.scanner-experience .draft-editor::backdrop { background: rgba(6, 18, 10, .7); }
+.scanner-experience .draft-editor__suggestion { color: #1f5d23; }
+.scanner-experience .draft-editor__conflicts h3 { color: var(--sr-amber); }
+.scanner-experience .draft-editor__choice small { color: inherit; }
+
+/* Recognition cards */
+.scanner-experience .sl-recognition-wrapper { margin: 0 auto; padding: 0; color: #1d3a2b; }
+.scanner-experience .sl-result-success .sl-result-title { color: #1f5d23; }
+.scanner-experience .sl-result-failed { border-color: #e7a3a3; }
+.scanner-experience .sl-result-failed .sl-result-title { color: var(--sr-red); }
+.scanner-experience :is(.sl-result-row, .sl-expiry-date, .sl-result-notes, .sl-result-warning) { color: #1d3a2b; border-color: var(--sr-line); }
+
+/* Manual barcode entry and saved confirmation */
+.scanner-experience .scanner-bottom-panel > form {
+  margin: 0 auto !important;
+  width: 100%;
+  max-width: 520px;
+  color: #183d2b !important;
+  background: rgba(255, 255, 255, .82) !important;
+  border: 1px solid #fff !important;
+  border-radius: 22px !important;
+}
+.scanner-experience .scanner-bottom-panel > form h3 { color: #183d2b; margin-top: 0; }
+.scanner-experience .scanner-bottom-panel > form > button { color: #1f5d23 !important; background: #fff !important; border: 1px solid #a9c9a4 !important; border-radius: 14px !important; }
+.scanner-experience .scanner-bottom-panel > form > button[type="submit"] { color: #fff !important; background: #2e7d32 !important; border-color: #2e7d32 !important; }
+.scanner-experience .scanner-bottom-panel > form [role="alert"] { color: #a32727 !important; }
+
+@media (max-width: 450px) {
+  .scanner-experience :is(.product-review, .expiry-review, .catalogue-card, .food-draft) { padding: 16px; }
+  .scanner-experience .product-review__fields { grid-template-columns: 1fr; }
+  .scanner-experience :is(.product-review__actions, .expiry-review__actions, .catalogue-card__actions) { flex-wrap: wrap; }
+}
+
+/* Forms inside the result cards are layout only; the card is the surface. */
+.scanner-experience :is(.product-review, .catalogue-card, .expiry-review) :is(form, fieldset) { background: transparent; border-radius: 0; }
+
+/* The result column is narrow on desktop: date fields take a full row when two would be cramped. */
+.scanner-experience .expiry-review__dates { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.scanner-experience .expiry-review__date small { white-space: nowrap; }
+.scanner-experience .food-draft__mode.food-draft__mode--complete, .scanner-experience .food-draft__mode.food-draft__mode--complete small, .scanner-experience .food-draft__mode.food-draft__mode--complete strong { color: #1f5d23; opacity: 1; }
+
+/* Selects in the narrow result column keep their option text readable. */
+.scanner-experience .product-review__fields select { padding-inline: 8px; font-size: 14px; }
+.scanner-experience .food-draft small { color: #43604f !important; }
+.scanner-experience :is(.catalogue-card, .product-review) :is(small, .product-review__optional, .catalogue-card__attribution) { color: #43604f !important; }

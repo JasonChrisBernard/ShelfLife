@@ -1,0 +1,240 @@
+/* Phase 8C: temporary skin that lets not-yet-redesigned pages (8D-8K) look at home
+   inside the shell. Scoped to .app-shell__content and .auth-layout so the scanner
+   and the new ui-* components are unaffected. Each page redesign deletes its rules
+   here; remove the file in 8N. */
+
+.app-shell__content,
+.auth-layout {
+  text-align: start;
+}
+
+/* ---- Native controls: brand styling at zero specificity, so legacy classes still win ---- */
+:where(.app-shell__content, .auth-layout) :where(button) {
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 0 var(--sl-space-4);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-semibold);
+  color: var(--sl-forest);
+  cursor: pointer;
+  background: var(--sl-glass-bg-strong);
+  border: 1px solid rgba(46, 125, 50, 0.45);
+  border-radius: var(--sl-radius-pill);
+  transition: background-color var(--sl-duration-fast) var(--sl-ease), border-color var(--sl-duration-fast) var(--sl-ease),
+    transform var(--sl-duration-fast) var(--sl-ease), box-shadow var(--sl-duration-base) var(--sl-ease);
+}
+
+:where(.app-shell__content, .auth-layout) :where(button:hover:not(:disabled)) {
+  background: #fff;
+  border-color: var(--sl-green-700);
+}
+
+:where(.app-shell__content, .auth-layout) :where(button:active:not(:disabled)) {
+  transform: translateY(1px);
+}
+
+:where(.app-shell__content, .auth-layout) :where(button[type="submit"]) {
+  min-height: 44px;
+  color: #fff;
+  background: linear-gradient(180deg, var(--sl-green-700) 0%, #27702b 100%);
+  border-color: transparent;
+  box-shadow: var(--sl-shadow-primary);
+}
+
+:where(.app-shell__content, .auth-layout) :where(button[type="submit"]:hover:not(:disabled)) {
+  background: linear-gradient(180deg, var(--sl-green-800) 0%, #1f5c24 100%);
+  border-color: transparent;
+}
+
+:where(.app-shell__content, .auth-layout) :where(button:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:where(.app-shell__content, .auth-layout) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea) {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 var(--sl-space-4);
+  font: inherit;
+  font-size: var(--sl-text-base);
+  color: var(--sl-text);
+  background: var(--sl-glass-bg-strong);
+  border: 1px solid var(--sl-border-control);
+  border-radius: var(--sl-radius-md);
+  transition: border-color var(--sl-duration-fast) var(--sl-ease), box-shadow var(--sl-duration-base) var(--sl-ease);
+}
+
+:where(.app-shell__content, .auth-layout) :where(textarea) {
+  padding-block: var(--sl-space-3);
+}
+
+:where(.app-shell__content, .auth-layout) :where(input, select, textarea):hover {
+  border-color: var(--sl-green-700);
+}
+
+:where(.app-shell__content, .auth-layout) :where(input, select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--sl-green-700);
+  box-shadow: 0 0 0 4px rgba(56, 142, 60, 0.25);
+}
+
+:where(.app-shell__content, .auth-layout) ::placeholder {
+  color: #5d7567;
+  opacity: 1;
+}
+
+/* ---- The header owns the page title now: keep each page heading for assistive tech only ---- */
+.app-shell__content .app > h1:first-child,
+.app-shell__content .app > h1:first-child + p,
+.app-shell__content .app-shell__content .history-header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* ---- Frosted cards ---- */
+.app-shell__content :is(.food-list .food-card, .history-summary-card, .history-item, .history-empty) {
+  box-sizing: border-box;
+  color: var(--sl-text);
+  background: var(--sl-glass-fill);
+  border: 1px solid var(--sl-glass-border);
+  border-radius: var(--sl-radius-lg);
+  box-shadow: var(--sl-shadow-md), inset 0 0 0 1px var(--sl-glass-edge);
+  -webkit-backdrop-filter: blur(var(--sl-blur-md)) saturate(1.15);
+  backdrop-filter: blur(var(--sl-blur-md)) saturate(1.15);
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .app-shell__content :is(.food-list .food-card, .history-summary-card, .history-item, .history-empty) {
+    background: var(--sl-glass-fallback);
+  }
+}
+
+.app-shell__content .food-list .food-card {
+  transition: transform var(--sl-duration-base) var(--sl-ease), box-shadow var(--sl-duration-base) var(--sl-ease);
+}
+
+.app-shell__content .food-list .food-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sl-shadow-lg), inset 0 0 0 1px var(--sl-glass-edge);
+}
+
+.app-shell__content .food-list .food-card h2,
+.app-shell__content .food-list .food-card h3 {
+  margin-bottom: var(--sl-space-3);
+  font-size: var(--sl-text-xl);
+}
+
+.app-shell__content .food-list .food-card p {
+  margin: 0 0 var(--sl-space-1);
+  color: var(--sl-text-muted);
+  font-size: var(--sl-text-sm);
+}
+
+.app-shell__content .food-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--sl-space-5);
+}
+
+/* ---- History (no legacy CSS existed for these classes) ---- */
+.app-shell__content .history-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--sl-space-4);
+  margin-bottom: var(--sl-space-6);
+}
+
+.app-shell__content .history-summary-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-4);
+  padding: var(--sl-space-5);
+}
+
+.app-shell__content .history-summary-card p,
+.app-shell__content .history-summary-card h2 {
+  margin: 0;
+}
+
+.app-shell__content .history-summary-icon,
+.app-shell__content .history-action-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font-size: 1.4rem;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: var(--sl-radius-sm);
+}
+
+.app-shell__content .history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-space-3);
+}
+
+.app-shell__content .history-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-space-4);
+  padding: var(--sl-space-4) var(--sl-space-5);
+}
+
+.app-shell__content .history-item-main {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-4);
+  min-width: 0;
+}
+
+.app-shell__content .history-details h3,
+.app-shell__content .history-details p {
+  margin: 0;
+}
+
+.app-shell__content .history-details p {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-muted);
+}
+
+.app-shell__content .history-item-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sl-space-1);
+  font-size: var(--sl-text-sm);
+}
+
+.app-shell__content .history-status {
+  padding: 3px var(--sl-space-3);
+  font-weight: var(--sl-weight-semibold);
+  border-radius: var(--sl-radius-pill);
+}
+
+.app-shell__content .consumed-status {
+  color: #1b5e20;
+  background: var(--sl-green-100);
+}
+
+.app-shell__content .wasted-status {
+  color: var(--sl-red-700);
+  background: var(--sl-red-100);
+}
+
+.app-shell__content .history-empty {
+  padding: var(--sl-space-8);
+  text-align: center;
+}
+
+/* ---- AI chat ---- */
+
+/* ---- Auth forms inside the frosted card ---- */
+

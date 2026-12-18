@@ -1,15 +1,22 @@
 import { useState } from "react";
 
-function AddFoodForm({ onAddFood }) {
-  const [formData, setFormData] = useState({
-    name: "",
-    quantity: "",
-    category: "",
-    storageLocation: "",
-    purchaseDate: "",
-    manufacturingDate: "",
-    expiryDate: "",
-  });
+const EMPTY_FORM = {
+  name: "",
+  quantity: "",
+  category: "",
+  storageLocation: "",
+  purchaseDate: "",
+  manufacturingDate: "",
+  expiryDate: "",
+};
+
+/**
+ * Manual food entry. Same fields, validation and payload as before (Phase 8E only added visible labels).
+ * `onAddFood` may return false to keep the entered values (for example after a failed request).
+ */
+function AddFoodForm({ onAddFood, hideHeading = false }) {
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [busy, setBusy] = useState(false);
 
   const handleChange = (event) => {
     setFormData({
@@ -20,79 +27,63 @@ function AddFoodForm({ onAddFood }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (busy) return;
 
-    await onAddFood({
-      ...formData,
-      quantity: Number(formData.quantity),
-    });
+    setBusy(true);
+    try {
+      const result = await onAddFood({
+        ...formData,
+        quantity: Number(formData.quantity),
+      });
 
-    setFormData({
-      name: "",
-      quantity: "",
-      category: "",
-      storageLocation: "",
-      purchaseDate: "",
-      manufacturingDate: "",
-      expiryDate: "",
-    });
+      if (result !== false) setFormData(EMPTY_FORM);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>Add Food</h2>
+    <form onSubmit={handleSubmit} aria-busy={busy || undefined}>
+      {!hideHeading && <h2>Add Food</h2>}
 
-      <input
-        name="name"
-        placeholder="Food name"
-        value={formData.name}
-        onChange={handleChange}
-        required
-      />
+      <label>
+        Food name
+        <input name="name" value={formData.name} onChange={handleChange} required />
+      </label>
 
-      <input
-        name="quantity"
-        type="number"
-        placeholder="Quantity"
-        value={formData.quantity}
-        onChange={handleChange}
-        required
-      />
+      <label>
+        Quantity
+        <input name="quantity" type="number" value={formData.quantity} onChange={handleChange} required />
+      </label>
 
-      <input
-        name="category"
-        placeholder="Category"
-        value={formData.category}
-        onChange={handleChange}
-        required
-      />
+      <label>
+        Category
+        <input name="category" value={formData.category} onChange={handleChange} required />
+      </label>
 
-      <input
-        name="storageLocation"
-        placeholder="Storage location"
-        value={formData.storageLocation}
-        onChange={handleChange}
-        required
-      />
+      <label>
+        Storage location
+        <input name="storageLocation" value={formData.storageLocation} onChange={handleChange} required />
+      </label>
 
-      <input
-        name="purchaseDate"
-        type="date"
-        value={formData.purchaseDate}
-        onChange={handleChange}
-        required
-      />
+      <label>
+        Purchase date
+        <input name="purchaseDate" type="date" value={formData.purchaseDate} onChange={handleChange} required />
+      </label>
 
-      <label>Manufacturing date (optional)<input name="manufacturingDate" type="date"
-        value={formData.manufacturingDate} onChange={handleChange} /></label>
-      <input
-        aria-label="Expiry date (optional)"
-        name="expiryDate"
-        type="date"
-        value={formData.expiryDate}
-        onChange={handleChange}
-      />
+      <label>
+        Manufacturing date (optional)
+        <input name="manufacturingDate" type="date" value={formData.manufacturingDate} onChange={handleChange} />
+      </label>
 
-      <button type="submit">Add Food</button>
+      <label>
+        Expiry date (optional)
+        <input name="expiryDate" type="date" value={formData.expiryDate} onChange={handleChange} />
+      </label>
+
+      <button type="submit" disabled={busy}>
+        Add Food
+      </button>
     </form>
   );
 }

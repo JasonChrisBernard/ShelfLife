@@ -1,0 +1,421 @@
+{
+  "phase": "8N",
+  "date": "2026-12-19",
+  "branch": "dev",
+  "base": "272e36e",
+  "committed": false,
+  "environment": {
+    "os": "Windows 11",
+    "chromium": "Playwright 1.65.2 (build 1255)",
+    "webkit": "Playwright WebKit 27.2",
+    "firefox": "not installed (blocked)",
+    "cpuThrottle": "4x for load and interaction measurements",
+    "data": "mocked fixtures and isolated in-memory databases; no real records"
+  },
+  "distinctTests": {
+    "frontendUnit": {
+      "pass": 342,
+      "fail": 0
+    },
+    "backend": {
+      "pass": 125,
+      "fail": 0
+    },
+    "chromiumPlaywrightE2E": {
+      "pass": 137,
+      "fail": 0
+    },
+    "chromiumPageSuites": {
+      "pass": 880,
+      "fail": 0,
+      "suites": {
+        "navigation": 153,
+        "dashboard": 81,
+        "pantry": 155,
+        "useFirst": 66,
+        "history": 76,
+        "historyPaging": 12,
+        "analytics": 73,
+        "assistant": 70,
+        "signIn": 139,
+        "dialogs": 55
+      }
+    },
+    "scannerSuites": {
+      "pass": 1614,
+      "fail": 0,
+      "suites": {
+        "geometry": 1521,
+        "states": 36,
+        "results": 28,
+        "immersive": 29
+      }
+    },
+    "realServerOnIsolatedDb": {
+      "pass": 74,
+      "fail": 0,
+      "suites": {
+        "pantry": 13,
+        "history": 15,
+        "useFirst": 18,
+        "analytics": 7,
+        "assistant": 5,
+        "signIn": 16
+      }
+    },
+    "total": 3172
+  },
+  "auditsSeparateFromTests": {
+    "layoutPageAndSize": {
+      "clean": 264,
+      "of": 264
+    },
+    "dialogsMenusPanels": {
+      "clean": 124,
+      "of": 124,
+      "note": "two combinations were flagged mid-animation on one run and clean on rerun"
+    },
+    "phoneKeyboardForms": {
+      "pass": 40,
+      "of": 40
+    },
+    "focusNotObscured": {
+      "cleanRuns": 60,
+      "of": 60,
+      "focusStops": 5516
+    },
+    "accessibilityDialogsMenus": {
+      "pass": 40,
+      "of": 40
+    },
+    "accessibilityPages": {
+      "findings": 0,
+      "textElementsMeasuredForContrast": 3483,
+      "belowAA": 0,
+      "lowestRatio": 3.7
+    }
+  },
+  "productionPreviewExecutions": {
+    "pageSuites": {
+      "pass": 880,
+      "fail": 0
+    },
+    "scannerSuites": {
+      "pass": 1611,
+      "fail": 0,
+      "blocked": 3,
+      "blockedReason": "live barcode outline checks need the development-server module stub"
+    },
+    "audits": "layout 264/264, dialogs 122/124 (both clean on slower rerun), keyboard 40/40, accessibility 0 findings, focus 60/60"
+  },
+  "webkitExecutions": {
+    "pageSuites": {
+      "pass": 865,
+      "fail": 2,
+      "blocked": "resend countdown check needs the page clock, which hangs on WebKit",
+      "failures": "two skip-link checks: this WebKit build does not Tab to links"
+    },
+    "audits": "layout 264/264, dialogs 124/124, keyboard 40/40",
+    "endToEnd": "blocked: WebKit build has no camera API; scanner tests cannot run",
+    "note": "assistant and empty-analytics checks were timing races in the test, fixed and passing 70/70 and 73/73"
+  },
+  "firefox": "blocked: browser binary not installed",
+  "build": {
+    "result": "pass",
+    "chunkSizeWarning": "gone (was one 1,198 kB script before)",
+    "devOnlyCodeInBundle": false
+  },
+  "eslint": {
+    "errors": 4,
+    "newErrors": 0,
+    "note": "all four predate Phase 8 and sit in unused or shared files"
+  },
+  "gitWhitespaceCheck": {
+    "errors": 0,
+    "note": "line-ending conversion notices only"
+  },
+  "backend": {
+    "sourceChanged": false,
+    "evidence": "59 file hashes compared before 8L and after 8N: identical"
+  },
+  "performance": {
+    "login": {
+      "scriptKB": [
+        337.8,
+        94.2
+      ],
+      "styleKB": [
+        29.2,
+        11
+      ],
+      "domContentLoadedMs": [
+        383,
+        125
+      ],
+      "firstPaintMs": [
+        100,
+        148
+      ],
+      "largestPaintMs": [
+        512,
+        292
+      ],
+      "blockedMs": [
+        245,
+        18
+      ],
+      "requests": [
+        5,
+        12
+      ]
+    },
+    "dashboard": {
+      "scriptKB": [
+        337.8,
+        206.2
+      ],
+      "styleKB": [
+        29.2,
+        13.2
+      ],
+      "domContentLoadedMs": [
+        364,
+        129
+      ],
+      "firstPaintMs": [
+        96,
+        80
+      ],
+      "largestPaintMs": [
+        796,
+        596
+      ],
+      "blockedMs": [
+        561,
+        351
+      ],
+      "requests": [
+        8,
+        20
+      ]
+    },
+    "pantry": {
+      "scriptKB": [
+        337.8,
+        187.1
+      ],
+      "styleKB": [
+        29.2,
+        14.7
+      ],
+      "domContentLoadedMs": [
+        332,
+        94
+      ],
+      "firstPaintMs": [
+        84,
+        152
+      ],
+      "largestPaintMs": [
+        828,
+        656
+      ],
+      "blockedMs": [
+        388,
+        122
+      ],
+      "requests": [
+        7,
+        17
+      ]
+    },
+    "use-first": {
+      "scriptKB": [
+        337.8,
+        101
+      ],
+      "styleKB": [
+        29.2,
+        16.7
+      ],
+      "domContentLoadedMs": [
+        375,
+        135
+      ],
+      "firstPaintMs": [
+        100,
+        76
+      ],
+      "largestPaintMs": [
+        824,
+        608
+      ],
+      "blockedMs": [
+        410,
+        89
+      ],
+      "requests": [
+        7,
+        16
+      ]
+    },
+    "history": {
+      "scriptKB": [
+        337.8,
+        97.9
+      ],
+      "styleKB": [
+        29.2,
+        12.3
+      ],
+      "domContentLoadedMs": [
+        385,
+        97
+      ],
+      "firstPaintMs": [
+        100,
+        144
+      ],
+      "largestPaintMs": [
+        1624,
+        700
+      ],
+      "blockedMs": [
+        1196,
+        270
+      ],
+      "requests": [
+        6,
+        14
+      ]
+    },
+    "analytics": {
+      "scriptKB": [
+        337.8,
+        215.3
+      ],
+      "styleKB": [
+        29.2,
+        12.9
+      ],
+      "domContentLoadedMs": [
+        391,
+        94
+      ],
+      "firstPaintMs": [
+        116,
+        148
+      ],
+      "largestPaintMs": [
+        772,
+        596
+      ],
+      "blockedMs": [
+        1103,
+        684
+      ],
+      "requests": [
+        8,
+        20
+      ]
+    },
+    "ai": {
+      "scriptKB": [
+        337.8,
+        130
+      ],
+      "styleKB": [
+        29.2,
+        12.2
+      ],
+      "domContentLoadedMs": [
+        362,
+        127
+      ],
+      "firstPaintMs": [
+        96,
+        72
+      ],
+      "largestPaintMs": [
+        884,
+        652
+      ],
+      "blockedMs": [
+        280,
+        54
+      ],
+      "requests": [
+        6,
+        14
+      ]
+    },
+    "scan": {
+      "scriptKB": [
+        337.8,
+        164.8
+      ],
+      "styleKB": [
+        29.2,
+        18.8
+      ],
+      "domContentLoadedMs": [
+        356,
+        127
+      ],
+      "firstPaintMs": [
+        84,
+        80
+      ],
+      "largestPaintMs": [
+        628,
+        524
+      ],
+      "blockedMs": [
+        225,
+        51
+      ],
+      "requests": [
+        5,
+        11
+      ]
+    }
+  },
+  "listPaging": {
+    "history400records": {
+      "before": {
+        "readyMs": 3325,
+        "domNodes": 23747,
+        "scrollP95Ms": 33
+      },
+      "after": {
+        "readyMs": 993,
+        "domNodes": 3819,
+        "scrollP95Ms": 17
+      }
+    }
+  },
+  "typingIn150FoodPantry": {
+    "beforeAvgKeystrokeMs": 246,
+    "afterAvgKeystrokeMs": 129,
+    "beforeLongTaskMs": 2087,
+    "afterLongTaskMs": 661
+  },
+  "leaks": {
+    "rounds": 12,
+    "nodesStartEnd": [
+      1408,
+      1408
+    ],
+    "heapMBStartEnd": [
+      10.11,
+      10.11
+    ],
+    "activeIntervals": 0,
+    "cameraTracksOpened": 13,
+    "cameraTracksStillLive": 0
+  },
+  "serversRunning": {
+    "frontend": "http://localhost:5173",
+    "backend": "http://localhost:5000"
+  }
+}

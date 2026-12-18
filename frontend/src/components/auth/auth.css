@@ -1,0 +1,46 @@
+/* Sign-in screens (Phase 8K). The frame and card live in styles/shell.css (.auth-layout). */
+.au { display: flex; flex-direction: column; gap: var(--sl-space-4); width: 100%; margin: 0; padding: 0; text-align: start; animation: au-in 320ms var(--sl-ease) both; }
+.au-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.au-head { display: flex; flex-direction: column; gap: var(--sl-space-2); }
+.au-head h1 { margin: 0; font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem); line-height: 1.15; color: var(--sl-forest); }
+.au-head p { margin: 0; color: var(--sl-text-muted); overflow-wrap: anywhere; }
+.au-head__icon { display: grid; place-items: center; width: 54px; height: 54px; color: #fff; background: linear-gradient(145deg, #66bb6a, #2e7d32); border-radius: 18px; box-shadow: 0 10px 22px rgba(46, 125, 50, .28); }
+.au--done { align-items: stretch; text-align: center; }
+.au--done .au-head { align-items: center; }
+
+/* The field wrapper draws the focus ring; a second one around the inner input is noise. */
+.au .ui-input__control:focus-visible { box-shadow: none; }
+
+.au-form { display: flex; flex-direction: column; gap: var(--sl-space-4); }
+.au-form__aside { margin: calc(var(--sl-space-2) * -1) 0 0; font-size: var(--sl-text-sm); font-weight: var(--sl-weight-semibold); text-align: end; }
+.au-form__aside a { display: inline-block; padding: 6px 0; }
+.au-switch { margin: 0; color: var(--sl-text-muted); text-align: center; }
+.au-switch a { display: inline-block; padding: 6px 2px; font-weight: var(--sl-weight-bold); }
+.au-note { margin: 0; font-size: var(--sl-text-sm); color: var(--sl-text-muted); }
+.au-resend { display: flex; justify-content: center; min-height: 44px; align-items: center; }
+.au-resend p { margin: 0; font-size: var(--sl-text-sm); color: var(--sl-text-muted); }
+
+.au-alert { display: flex; gap: var(--sl-space-2); align-items: flex-start; padding: var(--sl-space-3) var(--sl-space-4); border-radius: var(--sl-radius-md); animation: au-in 240ms var(--sl-ease) both; }
+.au-alert svg { flex: none; margin-top: 3px; }
+.au-alert p { min-width: 0; margin: 0; font-weight: var(--sl-weight-semibold); overflow-wrap: anywhere; }
+.au-alert--error { color: var(--sl-red-700); background: var(--sl-red-100); }
+.au-alert--success { color: #1b5e20; background: var(--sl-green-100); }
+.au-alert--info { color: var(--sl-forest); background: #e6eefb; }
+
+.au-peek { display: grid; flex: none; place-items: center; width: 40px; height: 40px; padding: 0; margin-inline-end: -8px; color: var(--sl-green-800); cursor: pointer; background: transparent; border: 0; border-radius: 50%; }
+.au-peek:hover { background: var(--sl-green-100); }
+
+.au-rules { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; font-size: var(--sl-text-sm); color: var(--sl-text-muted); list-style: none; }
+.au-rules li { display: flex; gap: var(--sl-space-2); align-items: center; }
+.au-rules__met { color: #1b5e20; font-weight: var(--sl-weight-semibold); }
+
+/* One-time code */
+.au-otp { min-width: 0; margin: 0; padding: 0; border: 0; }
+.au-otp legend { margin-bottom: var(--sl-space-2); padding: 0; font-size: var(--sl-text-sm); font-weight: var(--sl-weight-bold); color: var(--sl-forest); }
+.au-otp__boxes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(4px, 1.6vw, 10px); }
+.au-otp input { box-sizing: border-box; width: 100%; min-width: 0; height: 56px; padding: 0; font: inherit; font-size: 1.5rem; font-weight: var(--sl-weight-bold); text-align: center; color: var(--sl-forest); background: #fff; border: 1px solid var(--sl-border-control); border-radius: var(--sl-radius-md); }
+.au-otp input:focus { border-color: var(--sl-green-700); outline: 3px solid rgba(56, 142, 60, .35); outline-offset: 1px; }
+.au-otp input[aria-invalid="true"] { border-color: var(--sl-red-600); }
+
+@keyframes au-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

@@ -2,225 +2,47 @@ import Food from "../models/Food.js";
 import FoodHistory from "../models/FoodHistory.js";
 
 import { askGroq } from "../services/groqService.js";
-import { getExpiryInfo } from "../utils/expiryUtils.js";
+import { buildAssistantContext } from "../services/assistantContext.js";
+import { CHAT_LIMITS, ChatInputError, buildChatMessages, linksFor, parseChatRequest } from "../services/assistantChat.js";
 
-export const chatWithShelfLife = async (req, res) => {
+const UNAVAILABLE = "ShelfLife AI is unavailable right now. Please try again in a moment.";
+
+// Factory so tests can replace the model call; everything else is real.
+export const createChatHandler = ({ ask = askGroq } = {}) => async (req, res) => {
+  let request;
   try {
-    const { message } = req.body;
+    request = parseChatRequest(req.body);
+  } catch (error) {
+    if (!(error instanceof ChatInputError)) throw error;
+    return res.status(400).json({ message: error.message });
+  }
 
-    if (!message || !message.trim()) {
-      return res.status(400).json({
-        message: "Message is required",
-      });
-    }
-
-    // =====================================
-    // 1. GET LOGGED-IN USER'S PANTRY
-    // =====================================
-
-    const foods = await Food.find({
-      userId: req.session.userId,
-    });
-
-    // =====================================
-    // 2. CALCULATE EXPIRY INFORMATION
-    // =====================================
-
-    const foodsWithExpiry = foods.map((food) => {
-      const expiryInfo = getExpiryInfo(
-        food.expiryDate
-      );
-
-      return {
-        name: food.name,
-        quantity: food.quantity,
-        category: food.category,
-        storageLocation:
-          food.storageLocation,
-        expiryDate: food.expiryDate,
-        daysRemaining:
-          expiryInfo.daysRemaining,
-        expiryStatus:
-          expiryInfo.expiryStatus,
-      };
-    });
-
-    // Active foods
-    const activeFoods =
-      foodsWithExpiry.filter(
-        (food) =>
-          food.expiryStatus !== "Expired"
-      );
-
-    //Prioritized foods 
-    const prioritizedFoods = [...activeFoods].sort(
-      (a, b) => a.daysRemaining - b.daysRemaining
-    );
-
-    // Expired foods
-    const expiredFoods =
-      foodsWithExpiry.filter(
-        (food) =>
-          food.expiryStatus === "Expired"
-      );
-
-    // =====================================
-    // 3. GET RECENT HISTORY
-    // =====================================
-
-    const history = await FoodHistory.find({
-      userId: req.session.userId,
-    })
-      .sort({
-        actionDate: -1,
-      })
-      .limit(20);
-
-    const consumedHistory =
-      history.filter(
-        (item) =>
-          item.action === "CONSUMED"
-      );
-
-    const wastedHistory =
-      history.filter(
-        (item) =>
-          item.action === "WASTED"
-      );
-
-    // =====================================
-    // 4. CALCULATE SIMPLE TOTALS
-    // =====================================
-
-    const totalConsumed =
-      consumedHistory.reduce(
-        (total, item) =>
-          total + item.quantity,
-        0
-      );
-
-    const totalWasted =
-      wastedHistory.reduce(
-        (total, item) =>
-          total + item.quantity,
-        0
-      );
-
-    // =====================================
-    // 5. CREATE AI CONTEXT
-    // =====================================
-
-    const pantryContext =
-      prioritizedFoods.length > 0
-        ? prioritizedFoods
-            .map(
-              (food) =>
-                `- ${food.name}: quantity ${food.quantity}, category ${food.category}, stored in ${food.storageLocation}, ${food.daysRemaining} days remaining, status ${food.expiryStatus}`
-            )
-            .join("\n")
-        : "No active pantry foods.";
-
-    const expiredContext =
-      expiredFoods.length > 0
-        ? expiredFoods
-            .map(
-              (food) =>
-                `- ${food.name}: quantity ${food.quantity}, expired ${Math.abs(
-                  food.daysRemaining
-                )} days ago`
-            )
-            .join("\n")
-        : "No expired foods.";
-
-    const wasteContext =
-      wastedHistory.length > 0
-        ? wastedHistory
-            .map(
-              (item) =>
-                `- ${item.foodName}: quantity ${item.quantity}, reason ${item.wasteReason}`
-            )
-            .join("\n")
-        : "No recorded waste.";
-
-    // =====================================
-    // 6. SEND CONTEXT + QUESTION TO GROQ
-    // =====================================
-
-    const answer = await askGroq([
-      {
-        role: "system",
-
-        content: `
-You are ShelfLife AI, a concise food-management assistant.
-
-You have access to the logged-in user's ShelfLife data.
-
-CURRENT ACTIVE PANTRY:
-${pantryContext}
-
-EXPIRED FOODS:
-${expiredContext}
-
-RECENT WASTE HISTORY:
-${wasteContext}
-
-HISTORY TOTALS:
-Consumed quantity: ${totalConsumed}
-Wasted quantity: ${totalWasted}
-
-Your job is to help the user:
-- decide which food to use first
-- reduce food waste
-- get meal ideas using food they actually have
-- understand their expiry situation
-- understand their waste habits
-
-STRICT RULES:
-- Use the ShelfLife data above when relevant.
-- Never invent pantry items.
-- If an ingredient is not listed, do not claim the user has it.
-- Keep normal answers under 100 words.
-- Prefer 3 to 5 short bullets.
-- Give a maximum of 3 meal suggestions unless asked for more.
-- Do not give full recipes unless asked.
-- Use simple English.
-- Do not create large tables unless requested.
-- Do not claim expired food is definitely safe to eat.
-- If food safety is uncertain, recommend checking package guidance, storage conditions, and signs of spoilage.
-- When in doubt about expired food, recommend discarding it.
-- When discussing waste patterns, use the exact waste history provided.
-- Do not claim multiple foods are the "biggest" unless their wasted quantities are tied.
-- Clearly distinguish between current pantry items and historical wasted items.
-- Do not invent causes that are not supported by the wasteReason data.
-- For waste analysis, use at most:
-  3 short waste findings
-  and 3 short recommendations.
-- Keep the complete response under 120 words.
-`,
-      },
-
-      {
-        role: "user",
-        content: message,
-      },
+  try {
+    // The user comes from the session only; nothing in the request can choose whose food is read.
+    const userId = req.session.userId;
+    const [foods, history] = await Promise.all([
+      Food.find({ userId, registrationStatus: { $ne: "pending" } }).lean(),
+      FoodHistory.find({ userId }).sort({ actionDate: -1 }).lean(),
     ]);
 
-    res.status(200).json({
-      reply: answer,
-    });
+    const context = buildAssistantContext({ foods, history });
+    const answer = await ask(buildChatMessages({ context, ...request }));
+    const reply = typeof answer === "string" ? answer.trim().slice(0, CHAT_LIMITS.reply) : "";
+    if (!reply) throw new Error("Empty model reply");
 
+    res.status(200).json({ reply, links: linksFor(request.message) });
   } catch (error) {
-    console.error(
-      "ShelfLife AI error:",
-      error
-    );
-
-    res.status(500).json({
-      message:
-        "ShelfLife AI could not respond",
-    });
+    // Log the failure type only: never the prompt, the pantry or the message.
+    console.error("ShelfLife AI error:", error?.name, error?.status ?? "");
+    if (error?.status === 429) {
+      return res.status(429).json({ message: "ShelfLife AI is busy. Please try again in a minute." });
+    }
+    const status = /GROQ_API_KEY/.test(error?.message ?? "") ? 503 : 502;
+    res.status(status).json({ message: UNAVAILABLE });
   }
 };
+
+export const chatWithShelfLife = createChatHandler();
 
 export const getFoodRecommendation = async (req, res) => {
   try {

@@ -15,6 +15,9 @@ for (const manufacturingDate of ["", "2026-11-11"]) {
       return route.fulfill({ json: [] });
     });
     await page.goto("/");
+    // Phase 8E: the form now lives in the Add Food menu's manual-entry dialog (same fields, validation and payload).
+    await page.getByRole("button", { name: "Add Food", exact: true }).click();
+    await page.getByRole("menuitem", { name: /Add food manually/ }).click();
     const form = page.locator(".add-food-section form");
     for (const [name, value] of Object.entries({ name: "Ginger", quantity: "1", category: "Herbs and spices", storageLocation: "Pantry", purchaseDate: "2026-11-01", manufacturingDate })) {
       await form.locator(`input[name="${name}"]`).fill(value);

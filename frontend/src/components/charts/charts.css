@@ -1,0 +1,97 @@
+/* Shared chart styles (donut + legend). Used by the Dashboard and the Pantry overview. */
+.ui-donut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-space-4) var(--sl-space-6);
+}
+
+.ui-donut__chart {
+  position: relative;
+  flex: none;
+}
+
+.ui-donut__center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 18%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ui-donut__center strong {
+  font-size: var(--sl-text-4xl);
+  font-weight: var(--sl-weight-extrabold);
+  line-height: 1;
+  color: var(--sl-forest);
+}
+
+.ui-donut__label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sl-text-muted);
+}
+
+.ui-donut__share {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-weight-bold);
+  color: var(--sl-forest);
+}
+
+.ui-legend {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 10.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-legend__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-2);
+  padding: 4px var(--sl-space-2);
+  border-radius: var(--sl-radius-sm);
+  transition: background-color var(--sl-duration-fast) var(--sl-ease);
+}
+
+.ui-legend__row:hover,
+.ui-legend__row--active {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.ui-legend__row--zero {
+  opacity: 0.7;
+}
+
+.ui-legend__dot {
+  flex: none;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.ui-legend__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-semibold);
+}
+
+.ui-legend__count {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-forest);
+}

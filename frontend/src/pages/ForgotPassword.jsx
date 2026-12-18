@@ -1,54 +1,82 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+
+import { AuthHeader, FormAlert } from "../components/auth/AuthParts";
+import { Button, TextField } from "../components/ui";
+import { useAuth } from "../context/AuthContext";
 import { forgotPassword } from "../services/authService";
+import { emailError } from "../utils/authForm";
 
 function ForgotPassword() {
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const { user } = useAuth();
+  const [email, setEmail] = useState(user?.email ?? "");
+  const [fieldError, setFieldError] = useState("");
   const [error, setError] = useState("");
+  const [sent, setSent] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const handleSubmit = async (event) => {
+  const back = user ? { to: "/profile", text: "Back to your profile" } : { to: "/login", text: "Back to sign in" };
+
+  const submit = async (event) => {
     event.preventDefault();
+    if (busy) return;
+    const problem = emailError(email);
+    setFieldError(problem);
+    setError("");
+    if (problem) return event.currentTarget.elements.namedItem("email").focus();
 
+    setBusy(true);
     try {
-      setError("");
-
       const data = await forgotPassword(email);
-
-      setMessage(data.message);
-    } catch (error) {
-      setError(error.message);
+      // The server's own wording: it does not say whether the account exists.
+      setSent(data.message);
+    } catch (failure) {
+      setError(failure.message);
     }
+    setBusy(false);
   };
 
   return (
-    <main className="auth-page">
-      <h1>🥗 ShelfLife</h1>
+    <main className="au">
+      <AuthHeader icon={sent ? "check-circle" : "lock"} tone={sent ? "success" : undefined} title={sent ? "Request received" : "Forgot your password?"}>
+        {!sent && "Enter your account email to request a reset link."}
+      </AuthHeader>
+      <FormAlert>{error}</FormAlert>
 
-      <h2>Forgot Password</h2>
+      {sent ? (
+        <>
+          <FormAlert tone="success">{sent}</FormAlert>
+          <p className="au-note">A reset link works for 15 minutes.</p>
+          <Button variant="secondary" fullWidth onClick={() => setSent("")}>
+            Use a different email
+          </Button>
+        </>
+      ) : (
+        <form className="au-form" onSubmit={submit} noValidate>
+          <TextField
+            label="Email"
+            name="email"
+            type="email"
+            icon="mail"
+            autoComplete="email"
+            placeholder="name@example.com"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setFieldError("");
+            }}
+            error={fieldError}
+            required
+          />
+          <Button type="submit" size="lg" fullWidth loading={busy}>
+            {busy ? "Requesting" : "Request reset link"}
+          </Button>
+        </form>
+      )}
 
-      <p>Enter your email to reset your password.</p>
-
-      {message && <p>{message}</p>}
-      {error && <p className="error">{error}</p>}
-
-      <form onSubmit={handleSubmit}>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
-
-        <button type="submit">
-          Reset Password
-        </button>
-      </form>
-
-      <Link to="/login">
-        Back to Login
-      </Link>
+      <p className="au-switch">
+        <Link to={back.to}>{back.text}</Link>
+      </p>
     </main>
   );
 }

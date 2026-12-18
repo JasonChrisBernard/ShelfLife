@@ -1,0 +1,125 @@
+/* ShelfLife design tokens (Phase 8B). Single source of truth for colour, type,
+   space, radius, shadow, glass and motion. Light theme only.
+
+   Breakpoints cannot be custom properties inside @media, so they are fixed
+   values used across the code base and mirrored in src/styles/breakpoints.js:
+     sm 640px  - large phones / small tablets
+     md 900px  - tablets, sidebar appears from here
+     lg 1200px - desktop, multi-column dashboards                              */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Brand palette ---------------------------------------------------- */
+  --sl-green-600: #388e3c; /* primary green: graphics, large text, icons */
+  --sl-green-700: #2e7d32; /* primary action: 5.1:1 against white text */
+  --sl-green-800: #256b2a; /* pressed / hover on primary action */
+  --sl-green-300: #81c784; /* fresh green accents */
+  --sl-green-100: #e4f3e4; /* success tint */
+  --sl-sage: #ddebd5; /* soft sage */
+  --sl-cream: #f5f8f0; /* cream green */
+  --sl-forest: #183d2b; /* forest green: headings */
+  --sl-white: #ffffff;
+
+  /* ---- Status palette (colour is never the only signal: pair with icon+text) */
+  --sl-amber: #f5b942;
+  --sl-amber-100: #fdf1d6;
+  --sl-amber-700: #7a5000; /* text on amber tint */
+  --sl-red: #e45858;
+  --sl-red-100: #fbe4e4;
+  --sl-red-700: #a32727; /* text on red tint */
+  --sl-red-600: #c23838; /* danger action: 5.0:1 against white text */
+
+  /* ---- Text ------------------------------------------------------------- */
+  --sl-text: #1d3a2b;
+  --sl-text-muted: #365040;
+  --sl-text-on-primary: #ffffff;
+  --sl-border-control: #6a8a73; /* form control outline: 3:1 against glass (WCAG 1.4.11) */
+  --sl-link: var(--sl-green-800);
+
+  /* ---- Page background -------------------------------------------------- */
+  --sl-bg-base: #d3e8cb;
+  --sl-bg-top: #c8e1bf;
+  --sl-bg-bottom: #e2efd9;
+
+  /* ---- Glass surfaces (white at 65-85%, blur 12-24px) -------------------- */
+  --sl-glass-bg: rgba(255, 255, 255, 0.72);
+  --sl-glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.58) 100%); /* frosted sheen: ~69% average */
+  --sl-glass-bg-subtle: rgba(255, 255, 255, 0.66);
+  --sl-glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --sl-glass-border: rgba(255, 255, 255, 0.72);
+  --sl-glass-border-strong: rgba(255, 255, 255, 0.92);
+  --sl-glass-edge: rgba(46, 125, 50, 0.18); /* hairline that keeps edges visible on light backgrounds */
+  --sl-glass-fallback: #f6faf2; /* solid surface when backdrop-filter is unavailable */
+  --sl-blur-sm: 12px;
+  --sl-blur-md: 16px;
+  --sl-blur-lg: 24px;
+
+  /* ---- Typography ------------------------------------------------------- */
+  --sl-font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sl-font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sl-text-xs: 0.75rem;
+  --sl-text-sm: 0.875rem;
+  --sl-text-base: 1rem;
+  --sl-text-lg: 1.125rem;
+  --sl-text-xl: 1.25rem;
+  --sl-text-2xl: 1.5rem;
+  --sl-text-3xl: 1.875rem;
+  --sl-text-4xl: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
+  --sl-leading-tight: 1.2;
+  --sl-leading-snug: 1.35;
+  --sl-leading-normal: 1.55;
+  --sl-weight-regular: 400;
+  --sl-weight-medium: 500;
+  --sl-weight-semibold: 600;
+  --sl-weight-bold: 700;
+  --sl-weight-extrabold: 800;
+  --sl-tracking-tight: -0.02em;
+
+  /* ---- Spacing (4px scale) ---------------------------------------------- */
+  --sl-space-1: 0.25rem;
+  --sl-space-2: 0.5rem;
+  --sl-space-3: 0.75rem;
+  --sl-space-4: 1rem;
+  --sl-space-5: 1.25rem;
+  --sl-space-6: 1.5rem;
+  --sl-space-8: 2rem;
+  --sl-space-10: 2.5rem;
+  --sl-space-12: 3rem;
+  --sl-space-16: 4rem;
+
+  /* ---- Radius ----------------------------------------------------------- */
+  --sl-radius-sm: 12px;
+  --sl-radius-md: 16px;
+  --sl-radius-lg: 20px;
+  --sl-radius-xl: 28px;
+  --sl-radius-pill: 999px;
+
+  /* ---- Shadows (green tinted) ------------------------------------------- */
+  --sl-shadow-sm: 0 2px 8px rgba(24, 61, 43, 0.06);
+  --sl-shadow-md: 0 8px 24px rgba(24, 61, 43, 0.09), 0 2px 6px rgba(24, 61, 43, 0.05);
+  --sl-shadow-lg: 0 18px 44px rgba(24, 61, 43, 0.14), 0 4px 10px rgba(24, 61, 43, 0.06);
+  --sl-shadow-primary: 0 6px 16px rgba(46, 125, 50, 0.32);
+
+  /* ---- Focus ------------------------------------------------------------ */
+  --sl-focus: #1b5e20;
+  --sl-focus-halo: rgba(255, 255, 255, 0.95);
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --sl-ease: cubic-bezier(0.22, 0.8, 0.28, 1);
+  --sl-duration-fast: 150ms;
+  --sl-duration-base: 250ms;
+  --sl-duration-slow: 400ms;
+
+  /* ---- Layout ----------------------------------------------------------- */
+  --sl-container: 1440px;
+  --sl-sidebar-width: 272px;
+  --sl-sidebar-rail: 84px;
+  --sl-bottom-nav-height: 72px;
+  --sl-tap-target: 44px;
+
+  /* ---- Layers ----------------------------------------------------------- */
+  --sl-z-nav: 100;
+  --sl-z-modal: 1000;
+  --sl-z-toast: 1100;
+}

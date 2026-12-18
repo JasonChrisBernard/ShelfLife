@@ -1,3 +1,5 @@
+import { Icon } from "./ui";
+
 function AddFoodScanner({
   selectedMode,
   onSelectMode,
@@ -6,21 +8,21 @@ function AddFoodScanner({
   const scannerModes = [
     {
       id: "product",
-      icon: "📦",
+      icon: "package",
       title: "Product",
       description:
         "Scan a food product and let AI identify it.",
     },
     {
       id: "expiry",
-      icon: "📅",
+      icon: "calendar",
       title: "Expiry",
       description:
         "Scan an expiry or best-before date.",
     },
     {
       id: "barcode",
-      icon: "▣",
+      icon: "barcode",
       title: "Barcode",
       description:
         "Scan a product barcode.",
@@ -38,10 +40,12 @@ function AddFoodScanner({
               ? "scanner-mode-card active"
               : "scanner-mode-card"
           }
+          type="button"
+          aria-pressed={selectedMode === mode.id}
           onClick={() => onSelectMode(mode.id)}
         >
           <span className="scanner-mode-icon">
-            {mode.icon}
+            <Icon name={mode.icon} size={18} />
           </span>
 
           <div>

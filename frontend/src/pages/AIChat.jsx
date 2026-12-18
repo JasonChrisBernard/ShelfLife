@@ -1,239 +1,195 @@
-import { useEffect, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import {
-  chatWithShelfLife,
-} from "../services/aiService";
+import AssistantArt from "../components/assistant/AssistantArt";
+import ChatMessage, { AssistantBadge } from "../components/assistant/ChatMessage";
+import Composer from "../components/assistant/Composer";
+import UseFirstPanel from "../components/assistant/UseFirstPanel";
+import { assistant } from "../components/assistant/assistant";
+import { Button, GlassCard, Icon } from "../components/ui";
+import { useAuth } from "../context/AuthContext";
+import { SUGGESTIONS } from "../utils/assistantStore";
+
+import "./AIChat.css";
+
+const NEAR_BOTTOM = 80;
+
+/**
+ * Sizes the chat to the visible screen, so the message box stays in view above the bottom bar and above a phone
+ * keyboard (the visual viewport shrinks when the keyboard opens).
+ */
+function useFitHeight(ref) {
+  useLayoutEffect(() => {
+    const node = ref.current;
+    const view = window.visualViewport;
+    const fit = () => {
+      const content = document.getElementById("main-content");
+      const top = content ? content.getBoundingClientRect().top + window.scrollY + parseFloat(getComputedStyle(content).paddingTop) : 0;
+      const bar = document.querySelector(".app-bottom-nav");
+      const barTop = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect().top : null;
+      const visible = view?.height ?? window.innerHeight;
+      const bottom = barTop !== null && barTop < visible ? barTop : visible;
+      node.style.height = `${Math.max(200, bottom - top - 12)}px`;
+    };
+    fit();
+    // Run again once layout around the page (header, page transition, hidden bar) has settled.
+    const later = () => requestAnimationFrame(fit);
+    const timer = setTimeout(fit, 360);
+    window.addEventListener("resize", fit);
+    view?.addEventListener("resize", fit);
+    node.addEventListener("focusin", later);
+    node.addEventListener("focusout", later);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("resize", fit);
+      view?.removeEventListener("resize", fit);
+      node.removeEventListener("focusin", later);
+      node.removeEventListener("focusout", later);
+    };
+  }, [ref]);
+}
 
 function AIChat() {
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      role: "assistant",
-      content:
-        "Hi! I'm **ShelfLife AI**. Ask me about your pantry, expiry dates, meal ideas, or food waste.",
-    },
-  ]);
+  const { user } = useAuth();
+  const owner = user?.id ?? user?._id ?? user?.email ?? null;
+  const state = useSyncExternalStore(assistant.subscribe, assistant.getState);
+  // Never show a conversation that belongs to another account, not even for one frame.
+  const mine = owner !== null && state.owner === owner;
+  const messages = mine ? state.messages : [];
+  const pending = mine && state.pending;
+  const error = mine ? state.error : "";
 
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const page = useRef(null);
+  const list = useRef(null);
+  const pinned = useRef(true);
+  const [away, setAway] = useState(false);
+  useFitHeight(page);
 
-  const messagesEndRef = useRef(null);
-
-  const quickQuestions = [
-    {
-      label: "⏱️ What should I eat first?",
-      message: "What should I eat first?",
-    },
-    {
-      label: "🍳 What can I make?",
-      message: "What can I make with what I have?",
-    },
-    {
-      label: "⚠️ What is expiring soon?",
-      message: "What food is expiring soon?",
-    },
-    {
-      label: "🗑️ How am I wasting food?",
-      message: "How am I wasting food?",
-    },
-  ];
-
-  // Automatically move to newest message
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: "smooth",
-    });
-  }, [messages, loading]);
+    if (owner === null) assistant.signOut();
+    else assistant.open(owner);
+  }, [owner]);
 
-  const handleSend = async (customMessage = null) => {
-    const messageToSend =
-      customMessage || input.trim();
+  const toLatest = useCallback(() => {
+    const node = list.current;
+    node.scrollTop = node.scrollHeight;
+    pinned.current = true;
+    setAway(false);
+  }, []);
 
-    if (!messageToSend || loading) {
-      return;
-    }
+  // Follow new messages unless the reader has scrolled up; a long reply starts at its first line.
+  const last = messages.at(-1);
+  useLayoutEffect(() => {
+    const node = list.current;
+    if (!last) return;
+    if (last.role === "user") pinned.current = true;
+    if (!pinned.current) return;
+    const bubble = last.role === "assistant" ? node.querySelector(".as-message:last-of-type") : null;
+    if (bubble && bubble.offsetHeight > node.clientHeight) node.scrollTop = bubble.offsetTop - 8;
+    else node.scrollTop = node.scrollHeight;
+  }, [last, pending, error]);
 
-    const userMessage = {
-      id: Date.now(),
-      role: "user",
-      content: messageToSend,
-    };
-
-    setMessages((previousMessages) => [
-      ...previousMessages,
-      userMessage,
-    ]);
-
-    setInput("");
-    setError("");
-    setLoading(true);
-
-    try {
-      const data = await chatWithShelfLife(
-        messageToSend
-      );
-
-      const aiMessage = {
-        id: Date.now() + 1,
-        role: "assistant",
-        content: data.reply,
-      };
-
-      setMessages((previousMessages) => [
-        ...previousMessages,
-        aiMessage,
-      ]);
-    } catch (error) {
-      console.error(error);
-
-      setError(
-        error.message ||
-          "ShelfLife AI could not respond."
-      );
-    } finally {
-      setLoading(false);
-    }
+  const onScroll = () => {
+    const node = list.current;
+    const near = node.scrollHeight - node.scrollTop - node.clientHeight < NEAR_BOTTOM;
+    pinned.current = near;
+    setAway(!near);
   };
 
-  const handleKeyDown = (event) => {
-    if (
-      event.key === "Enter" &&
-      !event.shiftKey
-    ) {
-      event.preventDefault();
-
-      handleSend();
-    }
-  };
+  const send = (text) => assistant.send(text);
+  const started = messages.length > 0;
 
   return (
-    <main className="app">
-      <section className="ai-chat-page">
+    <main className="as-page" ref={page}>
+      <div className="as">
+        <header className="as-header">
+          <AssistantArt className="as-header__art" />
+          <div className="as-header__text">
+            <h1>ShelfLife AI</h1>
+            <p>Answers from your pantry and history</p>
+          </div>
+          {started && (
+            <Button variant="secondary" size="sm" icon="plus" onClick={assistant.reset}>
+              New chat
+            </Button>
+          )}
+        </header>
 
-        <div className="ai-chat-header">
-          <h1>✨ ShelfLife AI</h1>
-
-          <p>
-            Ask questions using your pantry,
-            expiry data and food history.
-          </p>
-        </div>
-
-        {/* QUICK QUESTIONS */}
-
-        <div className="quick-questions">
-          {quickQuestions.map((question) => (
-            <button
-              key={question.message}
-              onClick={() =>
-                handleSend(question.message)
-              }
-              disabled={loading}
-            >
-              {question.label}
-            </button>
-          ))}
-        </div>
-
-        {/* CHAT */}
-
-        <div className="ai-chat-container">
-
-          <div className="ai-messages">
-
-            {messages.map((message) => (
-              <div
-                key={message.id}
-                className={
-                  message.role === "user"
-                    ? "chat-message user-message"
-                    : "chat-message assistant-message"
-                }
-              >
-
-                <div className="message-label">
-                  {message.role === "user"
-                    ? "You"
-                    : "✨ ShelfLife AI"}
+        <div className="as-body">
+          <GlassCard className="as-chat">
+            <div className="as-log" ref={list} onScroll={onScroll} role="log" aria-label="Conversation" aria-live="polite" tabIndex={0}>
+              {!started && (
+                <div className="as-welcome">
+                  <AssistantArt className="as-welcome__art" />
+                  <h2>What would you like to know?</h2>
+                  <p>I read your pantry and food history to answer, and never change your records. Check the food itself before eating it.</p>
+                  <ul className="as-suggestions">
+                    {SUGGESTIONS.map((text) => (
+                      <li key={text}>
+                        <button type="button" onClick={() => send(text)}>
+                          {text}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
+              )}
 
-                <div className="message-bubble">
+              {messages.map((message) => (
+                <ChatMessage key={message.id} message={message} userName={user?.name} />
+              ))}
 
-                  {message.role ===
-                  "assistant" ? (
-                    <ReactMarkdown>
-                      {message.content}
-                    </ReactMarkdown>
-                  ) : (
-                    message.content
-                  )}
-
+              {pending && (
+                <div className="as-message as-message--assistant">
+                  <AssistantBadge />
+                  <div className="as-message__body">
+                    <p className="as-message__who">ShelfLife AI</p>
+                    <div className="as-bubble as-typing">
+                      <span aria-hidden="true" />
+                      <span aria-hidden="true" />
+                      <span aria-hidden="true" />
+                      <p className="as-sr-only">ShelfLife AI is thinking</p>
+                    </div>
+                  </div>
                 </div>
+              )}
 
-              </div>
-            ))}
-
-            {/* THINKING */}
-
-            {loading && (
-              <div className="chat-message assistant-message">
-
-                <div className="message-label">
-                  ✨ ShelfLife AI
+              {error && (
+                <div className="as-error" role="alert">
+                  <Icon name="alert" size={20} />
+                  <p>{error}</p>
+                  <Button variant="secondary" size="sm" icon="refresh" onClick={assistant.retry}>
+                    Retry
+                  </Button>
                 </div>
+              )}
+            </div>
 
-                <div className="message-bubble ai-thinking">
-
-                  <span></span>
-                  <span></span>
-                  <span></span>
-
-                </div>
-
-              </div>
+            {away && (
+              <button type="button" className="as-latest" onClick={toLatest}>
+                <Icon name="arrow-down" size={16} /> Latest
+              </button>
             )}
 
-            <div ref={messagesEndRef} />
-
-          </div>
-
-          {error && (
-            <div className="chat-error">
-              {error}
+            <div className="as-footer">
+              {started && (
+                <ul className="as-quick" aria-label="Suggested questions">
+                  {SUGGESTIONS.map((text) => (
+                    <li key={text}>
+                      <button type="button" disabled={pending} onClick={() => send(text)}>
+                        {text}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Composer onSend={send} pending={pending} />
+              <p className="as-note">AI can be wrong, so check food before eating it. This chat clears on reload.</p>
             </div>
-          )}
+          </GlassCard>
 
-          {/* INPUT */}
-
-          <div className="chat-input-area">
-
-            <textarea
-              value={input}
-              onChange={(event) =>
-                setInput(event.target.value)
-              }
-              onKeyDown={handleKeyDown}
-              placeholder="Ask ShelfLife AI..."
-              rows="1"
-              disabled={loading}
-            />
-
-            <button
-              onClick={() => handleSend()}
-              disabled={
-                !input.trim() || loading
-              }
-            >
-              Send
-            </button>
-
-          </div>
-
+          <UseFirstPanel />
         </div>
-
-      </section>
+      </div>
     </main>
   );
 }

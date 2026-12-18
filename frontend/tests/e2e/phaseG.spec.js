@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { products, barcodes, catalogue, dates, expiryResponse, unknownBarcode } from "../fixtures/phaseG.js";
+// Phase 8G.1: the manual-entry actions sit behind one "Manual entry" menu on the camera screen (the diagnostic layout has none).
+const openManual = async page => { const toggle = page.getByRole("button", { name: "Manual entry" }); if (await toggle.count()) await toggle.click(); };
 
 const summary = page => page.getByRole("region", { name: "Shared food draft" });
 const editor = page => page.getByRole("dialog", { name: "Edit Food Details" });
@@ -25,7 +27,7 @@ async function scanProduct(page, key = "samaposha", confirm = true, quantity) {
 async function scanExpiry(page, options = {}) {
   await switchTo(page, "expiry");
   if (options.manual) {
-    await page.getByRole("button", { name: "Enter Date Manually", exact: true }).click();
+    await openManual(page); await page.getByRole("button", { name: "Enter Date Manually", exact: true }).click();
     await expiryCard(page).locator('input[type="date"]').nth(0).fill(options.manufacturingDate || "");
     await expiryCard(page).locator('input[type="date"]').nth(1).fill(options.expiryDate || "");
   } else {
@@ -37,7 +39,7 @@ async function scanExpiry(page, options = {}) {
 }
 async function lookup(page, code = barcodes.ham, { confirm = true } = {}) {
   await switchTo(page, "barcode");
-  await page.getByRole("button", { name: "Enter Barcode Manually", exact: true }).click();
+  await openManual(page); await page.getByRole("button", { name: "Enter Barcode Manually", exact: true }).click();
   await page.getByRole("textbox", { name: "Barcode number", exact: true }).fill(code);
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await barcodeCard(page).getByRole("button", { name: "Confirm & Find Product" }).click();
@@ -110,11 +112,11 @@ test("G6.4 product then expiry then barcode preserves all information", async ({
   await expect(detail(page, "Food name")).toHaveText("Samaposha"); await expect(detail(page, "Expiry date")).toHaveText(dates.expiryDate);
   await expect(detail(page, "Barcode")).toHaveText(barcodes.samaposha); await expect(detail(page, "Package size")).toHaveText("200g");
 });
-test("G7.1 start new food with expiry first", async ({ page }) => { await scanProduct(page); await reset(page); await switchTo(page, "expiry"); await expect(page.getByRole("button", { name: "Enter Date Manually" })).toBeVisible(); });
+test("G7.1 start new food with expiry first", async ({ page }) => { await scanProduct(page); await reset(page); await switchTo(page, "expiry"); await openManual(page); await expect(page.getByRole("button", { name: "Enter Date Manually" })).toBeVisible(); });
 test("G7.2 confirm both recognized dates", async ({ page }) => { await scanExpiry(page); await expect(detail(page, "Manufacturing date")).toHaveText(dates.manufacturingDate); await expect(detail(page, "Expiry date")).toHaveText(dates.expiryDate); });
 test("G7.3 expiry first recommends food identification", async ({ page }) => { await scanExpiry(page); await expect(summary(page).getByRole("button", { name: "Open Product Scanner" })).toBeVisible(); });
 test("G7.4 product confirmation retains earlier dates", async ({ page }) => { await scanExpiry(page); await scanProduct(page); await expect(detail(page, "Expiry date")).toHaveText(dates.expiryDate); await expect(detail(page, "Manufacturing date")).toHaveText(dates.manufacturingDate); });
-test("G8.1 start new food with barcode first", async ({ page }) => { await scanProduct(page); await reset(page); await switchTo(page, "barcode"); await expect(page.getByRole("button", { name: "Enter Barcode Manually" })).toBeVisible(); });
+test("G8.1 start new food with barcode first", async ({ page }) => { await scanProduct(page); await reset(page); await switchTo(page, "barcode"); await openManual(page); await expect(page.getByRole("button", { name: "Enter Barcode Manually" })).toBeVisible(); });
 test("G8.2 known barcode details are confirmed with leading zeros", async ({ page }) => { await lookup(page); await expect(detail(page, "Food name")).toHaveText("Ham, Cooked"); await expect(detail(page, "Barcode")).toHaveText(barcodes.ham); });
 test("G8.4 expiry confirmation retains barcode details", async ({ page }) => { await lookup(page); await scanExpiry(page); await expect(detail(page, "Barcode")).toHaveText(barcodes.ham); await expect(detail(page, "Brand")).toHaveText("Bristol"); await expect(detail(page, "Expiry date")).toHaveText(dates.expiryDate); });
 test("G9.1 expiry-only draft detects missing food name", async ({ page }) => { await scanExpiry(page); await expect(summary(page).locator(".food-draft__missing")).toContainText("Food name"); });
@@ -135,7 +137,7 @@ test("G10.4 cancelling switch retains unconfirmed scan", async ({ page }) => {
   await expect(productCard(page)).toContainText("Garlic"); await expect(productCard(page).getByRole("button", { name: "Confirm Food" })).toBeEnabled();
 });
 test("G10.5 accepting switch discards only unconfirmed preview", async ({ page }) => {
-  await scanProduct(page, "garlic"); await switchTo(page, "expiry"); await page.getByRole("button", { name: "Enter Date Manually" }).click();
+  await scanProduct(page, "garlic"); await switchTo(page, "expiry"); await openManual(page); await page.getByRole("button", { name: "Enter Date Manually" }).click();
   await expiryCard(page).locator('input[type="date"]').nth(1).fill(dates.expiryDate);
   page.once("dialog", dialog => dialog.accept()); await switchTo(page, "barcode");
   await expect(expiryCard(page)).not.toBeVisible(); await expect(detail(page, "Food name")).toHaveText("Garlic"); await expect(detail(page, "Expiry date")).toHaveText("Not specified");
@@ -155,10 +157,10 @@ test("G10.6 switching blocked during Gemini and catalogue requests", async ({ pa
 });
 test("G10.7 reset clears scans manual edits storage and dates", async ({ page }) => {
   await scanProduct(page); await scanExpiry(page); await edit(page, { "Food name": "Changed" }); await reset(page);
-  await page.getByRole("button", { name: "Enter Food Details Manually" }).click(); await expect(editor(page).getByLabel(/^Food name/)).toHaveValue(""); await expect(editor(page).getByLabel(/^Expiry date/)).toHaveValue("");
+  await openManual(page); await page.getByRole("button", { name: "Enter Food Details Manually" }).click(); await expect(editor(page).getByLabel(/^Food name/)).toHaveValue(""); await expect(editor(page).getByLabel(/^Expiry date/)).toHaveValue("");
 });
 test("G11.1 register entirely manually", async ({ page }) => {
-  await page.getByRole("button", { name: "Enter Food Details Manually" }).click();
+  await openManual(page); await page.getByRole("button", { name: "Enter Food Details Manually" }).click();
   await editor(page).getByLabel(/^Food name/).fill("Manual Ginger"); await editor(page).getByLabel("Food type").selectOption("unpackaged");
   await editor(page).getByRole("button", { name: "Pantry", exact: true }).click(); await save(page);
   await expect(detail(page, "Food name")).toContainText("Manual Ginger"); await expect(detail(page, "Storage location")).toContainText("Pantry");
@@ -196,7 +198,7 @@ test("G15.4 quantity three survives all scanner switches", async ({ page }) => {
   await scanProduct(page, "samaposha", true, 3); await scanExpiry(page); await lookup(page, barcodes.samaposha);
   await expect(detail(page, "Quantity")).toHaveText("3"); await switchTo(page, "product"); await expect(detail(page, "Quantity")).toHaveText("3");
 });
-test("G15.5 reset restores quantity one", async ({ page }) => { await scanProduct(page, "samaposha", true, 3); await reset(page); await page.getByRole("button", { name: "Enter Food Details Manually" }).click(); await expect(editor(page).getByRole("textbox", { name: "Food quantity" })).toHaveValue("1"); });
+test("G15.5 reset restores quantity one", async ({ page }) => { await scanProduct(page, "samaposha", true, 3); await reset(page); await openManual(page); await page.getByRole("button", { name: "Enter Food Details Manually" }).click(); await expect(editor(page).getByRole("textbox", { name: "Food quantity" })).toHaveValue("1"); });
 for (const [id, location] of [["G16.2", "Refrigerator"], ["G16.3", "Freezer"]]) {
   test(`${id} storage selection persists through switching`, async ({ page }) => {
     await scanProduct(page); await openEditor(page); await editor(page).getByRole("button", { name: location, exact: true }).click(); await save(page); await switchTo(page, "expiry");

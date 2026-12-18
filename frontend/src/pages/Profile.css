@@ -1,0 +1,26 @@
+/* Profile and account settings (Phase 8K). */
+.pf-page { display: block; text-align: start; container: profile-page / inline-size; }
+.pf { display: flex; flex-direction: column; gap: var(--sl-space-4); max-width: 64rem; margin: 0 auto; }
+.pf-header h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem); line-height: 1.15; }
+.pf-header p { margin: 4px 0 0; color: var(--sl-text-muted); }
+.pf-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sl-space-4); align-items: start; }
+@container profile-page (min-width: 760px) {
+  .pf-grid { grid-template-columns: 18rem minmax(0, 1fr); }
+}
+.pf-sections { display: flex; flex-direction: column; gap: var(--sl-space-4); min-width: 0; }
+.pf-card { display: flex; flex-direction: column; gap: var(--sl-space-3); align-items: flex-start; box-sizing: border-box; min-width: 0; }
+.pf-card > p { margin: 0; color: var(--sl-text-muted); }
+.pf-identity { align-items: center; text-align: center; }
+.pf-identity p { max-width: 100%; margin: 0; overflow-wrap: anywhere; }
+.pf-avatar.ui-avatar { width: 96px; height: 96px; font-size: 2rem; }
+.pf-identity__name { font-size: var(--sl-text-xl); font-weight: var(--sl-weight-extrabold); color: var(--sl-forest); }
+.pf-identity__email, .pf-identity__since { color: var(--sl-text-muted); }
+.pf-identity__since { font-size: var(--sl-text-sm); }
+.pf-list { display: flex; flex-direction: column; width: 100%; margin: 0; }
+.pf-list > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--sl-space-4); padding: var(--sl-space-2) 0; border-bottom: 1px solid var(--sl-glass-edge); }
+.pf-list > div:last-child { border-bottom: 0; }
+.pf-list dt { color: var(--sl-text-muted); }
+.pf-list dd { min-width: 0; margin: 0; font-weight: var(--sl-weight-semibold); overflow-wrap: anywhere; }
+.pf-card > p.pf-error { font-weight: var(--sl-weight-semibold); color: var(--sl-red-700); }
+.pf-message { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-4); color: var(--sl-red-700); }
+.pf-message p { flex: 1 1 12rem; margin: 0; font-weight: var(--sl-weight-bold); }
